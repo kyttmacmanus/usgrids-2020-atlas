@@ -23,7 +23,15 @@ function home(){
 function explorer(){return enhancedExplorerMarkup();}
 async function update(){return updateExplorer('replace');}
 function methods(){return editorialMethods();}
-function access(){return editorialAccess();}
+function access(){
+ // Keep one copy of the edition links: it is readable in data.html without
+ // JavaScript and appears immediately after the status in the enhanced view.
+ const layout=document.createElement('template');
+ layout.innerHTML=editorialAccess();
+ const editions=document.getElementById('edition-downloads');
+ if(editions)layout.content.querySelector('.publication-status').after(editions.cloneNode(true));
+ return layout.innerHTML;
+}
 function review(){return editorialFeedback();}
 function feedback(){return editorialFeedback();}
 let selectionEpoch=0;
