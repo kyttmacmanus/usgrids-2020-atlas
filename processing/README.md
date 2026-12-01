@@ -8,8 +8,14 @@ the ArcGIS aligned-grid SUM, NoData, overlap and Alaska longitude treatments and
 storage requirements. Neither workflow builds or deploys the
 [Scientific Atlas](https://github.com/kyttmacmanus/usgrids-2020-atlas). The
 [Harvard Dataverse CIESIN collection](https://dataverse.harvard.edu/dataverse/CIESIN)
-is the intended data archive, not a verified download link to the 2020 dataset.
-Do not assume public access to the exact geometry until a record is identified.
+holds separate [NetCDF](https://doi.org/10.7910/DVN/GK6BXP) and
+[GeoTIFF](https://doi.org/10.7910/DVN/JJYP3A) records. Both are unpublished
+at the time of this revision. The links identify dataset editions, not public
+file downloads. They do not provide the separate matched fishnet inputs.
+
+For a worked Delaware example, see [Reproducing one geography](REPRODUCIBILITY.md).
+It separates the offline checks that can be run today from spatial processing
+that depends on the matching input geometry and a licensed runtime.
 
 To reproduce a jurisdiction, you need its **actual block geometry, water treatment and grid**, not just a published state total or a chosen bounding box. See [INPUTS.md](INPUTS.md) for acquisition and grid requirements, [SOURCE_PREPARATION.md](SOURCE_PREPARATION.md) for Census tables, and [ALASKA.md](ALASKA.md) for the distinct dateline route. The example paths in `example.delaware.json` are placeholders, not downloads or a preassembled project. Scientific data are not embedded in the source tree.
 
