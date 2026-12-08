@@ -17,6 +17,13 @@ def verify(site=None):
     access=(site/'data.html').read_text('utf8')
     assert all('href="'+d['url']+'">'+d['format']+' edition</a>' in access for d in e['editions'])
     assert 'id="access-status"' in access and 'assets/docs/USGRIDS_2020_Dataset_Documentation.pdf' in access
+    assert access.count('id="access-status"')==1
+    assert access.index('Scientific data products')<access.index('Scientific reproducibility resources')
+    assert 'USGRIDS 2020: Reference Grid Geometry' in access and 'processing/GEOMETRY.md' in access
+    assert 'processing/DELAWARE.md' in access and 'id="edition-citations-static"' in access
+    for edition in e['editions']:
+        assert '<cite>'+edition['title']+'</cite>' in access
+        assert '>'+edition['url']+'</a>' in access
     assert 'Lina Montoya Restrepo' in e['atlas_review_acknowledgment'] and 'CC BY 4.0' in (site/'assets/editorial.js').read_text('utf8')
     js=(site/'assets/site.js').read_text('utf8')
     category_vars=[v for vs in e['categories'].values() for v in vs]

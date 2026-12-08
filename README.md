@@ -15,7 +15,9 @@ Each edition includes the matching block Shapefile in its 52 geography archives.
 
 ## Understand or reproduce the data
 
-Start with the [dataset documentation](site/assets/docs/USGRIDS_2020_Dataset_Documentation.pdf) for source tables, variables, allocation, limitations, citations, and distribution. Use [Software and reference geometry](docs/SOFTWARE.md) to locate the processing workflow and learn which inputs are required to reproduce a geography.
+Start with the [Delaware walkthrough](https://github.com/kyttmacmanus/usgrids-2020-atlas/blob/7308080748d7096e5b06d44490a6d9dae678813e/processing/DELAWARE.md) to work through one geography. The [scientific software guide](https://github.com/kyttmacmanus/usgrids-2020-atlas/blob/7308080748d7096e5b06d44490a6d9dae678813e/processing/README.md) explains the allocation equations, dependencies, configuration and outputs. The [dataset documentation](site/assets/docs/USGRIDS_2020_Dataset_Documentation.pdf) defines the source tables, variables, methods and limitations.
+
+The two editions distribute scientific **outputs**. The separate **USGRIDS 2020: Reference Grid Geometry** companion supplies an **input**: the exact production grid for each geography. Pair the geometry package with the block Shapefile from the same geography's scientific archive. See [software and reference geometry](docs/SOFTWARE.md) for the native restoration procedure and its verification limits. Cite the edition used for the data and the [software citation](CITATION.cff) for the implementation.
 
 The [Atlas](site/) is a static application with 4,823 map views. Read [how map classes and distributions work](docs/EXPLORER_AND_COMPARISON.md) before comparing colored areas across geographies. To view the Atlas locally, run `python -m http.server 8000 --bind 127.0.0.1 --directory site` at the repository root, then open `http://localhost:8000/`. To check the site, run `python tools/verify_site.py`. The [Pages workflow](.github/workflows/pages-review.yml) requires manual, exact-commit approval. Pushing a branch does not deploy it.
 
