@@ -1,126 +1,72 @@
-# Building the USGRIDS 2020 national composite
+# National processing: a common grid for 52 geographies
 
-This workflow adds finished geography rasters on their original WGS84
-15-arc-second lattice. It does not repeat block allocation. It requires
-all **50 states, Washington DC, and Puerto Rico** (52 geographic components,
-1,612 input TIFFs). The result contains 29 gridded counts in count units and
-two physical areas (`PIXEL_LAND`, `PIXEL_WATER`) in square kilometres.
-It does not inset Alaska or Hawaii, exclude territories by default, or
-construct the national product from CONUS alone.
+## 1. Overview and geographic coverage
 
-## Prepare inputs
+The USGRIDS 2020 national dataset combines the gridded demographic, housing, land area and water area products for all 50 states, the District of Columbia, and Puerto Rico. The workflow integrates these 52 datasets on a common 15-arc-second WGS84 grid. For each of the 31 variables, it sums all valid contributions to the same cell. Cells with no valid observations retain NoData; an observed zero remains a value.
 
-The configuration in `example.national.json` expects each complete state
-run under `completed_geographies/<two-digit FIPS>/`, with its `tiffs.json`,
-`spatial_complete.json` and 31 GeoTIFFs. To produce components in this form,
-set each state configuration's `outdir` to the appropriate FIPS directory
-*before* running its workflow. National processing verifies state identity,
-the map and hashes of the state outputs. Do not mix different years or
-generations of scientifically incompatible components.
+The complete workflow produces 31 national GeoTIFFs and one NetCDF containing all 31 variables. Alaska, Hawaii and Puerto Rico appear at their geographic locations.
 
-If using independently obtained USGRIDS **scientific TIFF archives** instead,
-set `"layout": "archive_tiffs"`. Extract each jurisdiction's 31 TIFFs into
-`component_root/<FIPS>/`, immediately beneath that directory. Preserve names:
-e.g. `10/usaDE_TOTALPOP_CNT.tif`, `10/usaDE_PIXEL_LAND.tif`. Do not add a
-second copy of a state or a national TIFF as an additional component.
-The filename identifies the variable; the input grid and values must be the
-corresponding, independently verified scientific products. No reference
-national raster is used to create the new national composite.
+## 2. Required input datasets
 
-## Run
+Use the [registry](geographies.csv) and all 31 single-band geography TIFFs per component (1,612 total). Two layouts are supported:
 
-Use the public CLI from this directory. Start with a new output directory
-(its parent must exist). Use ArcGIS Pro 3.7.1 Advanced with Spatial Analyst
-for the spatial stage and the documented NumPy/Rasterio/netCDF4 environment
-for the format step; `netcdf_python` may name that interpreter in the JSON.
+| Configuration `layout` | Required structure under `component_root/<two-digit FIPS>/` |
+| --- | --- |
+| `component_maps` | The component run's `tiffs.json`, `spatial_complete.json` and mapped TIFFs. The code validates the recorded FIPS and mapping and compares each TIFF hash with its spatial receipt during assembly. |
+| `archive_tiffs` | The verified extracted TIFFs directly under each FIPS directory: for example `10/usaDE_TOTALPOP_CNT.tif` and `10/usaDE_PIXEL_LAND.tif`. The archive provider's hashes and edition identify the source. |
 
-```text
-python usgrids.py example.national.json --stage check
-python usgrids.py example.national.json --stage all
+Supply Alaska as **one** assembled geography per variable, not its county or longitude parts. Use the same year and scientific edition throughout. TOTALPOP-only mode needs 52 TOTALPOP TIFFs; in component-map layout the complete component mappings and receipts are still required.
+
+## 3. Scientific methodology
+
+For variable *v* and cell *p*, sum *v(p)* across the geographies with valid observations there. Shared boundary cells receive every valid contribution. Counts are fractional estimates in the units of each source variable; land and water are km². The algorithm applies no averaging, normalization or interpolation.
+
+Components enter ArcGIS in ascending two-digit FIPS order. The native call is `arcpy.ia.CellStatistics(inputs, "SUM", "DATA", "SINGLE_BAND", 90, "AUTO_DETECT")` with WGS84 output and `extent="MAXOF"` (the component union). `DATA` ignores a missing contributor where another has a value; the last two arguments preserve the native signature and do not request a percentile. Masks and snap raster are unset. There is no resampling or longitude relocation step.
+
+Each input must be a Float64 single band in EPSG:4326. The nominal cell spacing is `0.00416666665°` (per-axis relative difference at most `1e-7`); the allowed registration discrepancy at grid edges is `0.001` cell. These are limits for rejecting incompatible inputs, not offsets to apply. The national raster spans 86,195 columns × 12,863 rows with a northwestern corner near 179.25833333351645° W, 71.45833311895305° N.
+
+## 4. Software requirements
+
+The native spatial stage requires ArcGIS Pro **3.7.1 Advanced** and an available Spatial Analyst extension. Use its licensed Python environment with NumPy. A separate Python environment with the [pinned NetCDF dependencies](requirements-netcdf.txt) may write the NetCDF; set `netcdf_python` in your JSON to its executable if needed. The command-line scope and input roster can be checked without ArcPy.
+
+## 5. Configuration and execution
+
+Copy [example.national.json](example.national.json) to `national.json`. Set `component_root` to the prepared input tree, `layout` to the matching structure above, and `outdir` to a **new** directory outside the input tree with an existing parent. Paths are relative to the JSON. Run from `processing/`:
+
+```console
+python usgrids.py national.json --stage check
+python usgrids.py national.json --stage spatial
+python usgrids.py national.json --stage netcdf
 ```
 
-The `check` stage validates the input roster/paths, reports available space
-and the starting floor, and writes nothing. Split long work into `--stage
-spatial` and `--stage netcdf` when needed. A complete spatial run writes the
-31 national TIFFs under `outdir/geotiff` and their reconciliation receipt.
-The final file is `USGRIDS_2020_NATIONAL_31vars.nc`. A different or incomplete
-output directory is not reused; rerun a failed spatial stage in a new one.
+The full check resolves the input roster and reports storage; the spatial stage enforces the storage floor. Use `--stage all` to run spatial then NetCDF in one command. For just the full-extent population TIFF, use a separate configuration with a different fresh output:
 
-### One full-extent TOTALPOP GeoTIFF
-
-To validate the complete national extent without building the other 30 rasters
-or a national NetCDF, use a new output directory and the following commands:
-
-```text
-python usgrids.py example.national.json --stage check --variable TOTALPOP
-python usgrids.py example.national.json --stage spatial --variable TOTALPOP
+```console
+python usgrids.py national_totalpop.json --stage check --variable TOTALPOP
+python usgrids.py national_totalpop.json --stage spatial --variable TOTALPOP
 ```
 
-Only the 52 TOTALPOP inputs are opened. The same native SUM/DATA, lossless
-TIFF, component totals and final CopyRaster apply. Expect one
-`geotiff/TOTALPOP_CNT_national.tif` and a `TOTALPOP_only_complete.json`
-receipt, **not** a complete-national or NetCDF stage receipt. The two
-commands do not read or generate a national NetCDF. For stored state TIFFs
-in archive layout, other variables need not even be present.
+The single-variable check enforces its disk budget. After an interrupted spatial stage, preserve the failed run for diagnosis and choose a new output directory before starting again.
 
-The historical national TOTALPOP TIFF is 419,212,225 bytes (the 52 inputs
-sum to 353,267,581 bytes); the uncompressed plane is about 8.87 GB. The
-one-product mode requires 26,586,550,376 bytes (26.59 GB) initially free on
-the output filesystem: a 15-GiB operating reserve, one full native Float64
-plane, 1 GiB of additional native-working allowance and 512 MiB for a
-compressed file. A separate system temp volume needs 7 GiB (7,516,192,768
-bytes), including a 5-GiB reserve. If both locations are the same filesystem,
-require 28,734,034,024 bytes there. These are conservative starting floors,
-not measured peak usage or a guarantee against external disk pressure. Native
-TIFF saves can use far more than their final size. The native result is first saved and LZW-compressed
-on the output volume. Checksummed, closed intermediate bytes and sidecars are
-preserved under a new system-temp directory before final CopyRaster, so two
-compressed copies do not both need to occupy the output volume. Set your
-system temporary directory to a suitable local volume before starting Python.
-Keep scratch free throughout: additional parallel GIS workers or other
-processes can change the actual available space.
+## 6. Output products
 
-Allow **at least 39.84 GB free** for starting the spatial stage (prefer more,
-including separate room for the 1,612 source TIFFs and GIS scratch). At the
-reference sizes 31 lossless national TIFFs occupy 9.81 GB and the National
-NetCDF another 5.05 GB; one uncompressed Float64 plane is 8.87 GB. The
-operating reserve alone is 15 GiB. Allow longer than a single state: each
-variable is read and summed across 52 components and a very wide sparse
-national grid, and the NetCDF writer visits all 31 arrays. No benchmark for a
-new full run on the reader's computer is implied.
+The full spatial stage writes the 31 lossless LZW Float64 TIFFs to `geotiff/`, `tiffs.json` and `spatial_complete.json` (file hashes and component reconciliation). Conversion reads the verified rasters and preserves each mask in `USGRIDS_2020_NATIONAL_31vars.nc`. The single-variable route instead writes `geotiff/TOTALPOP_CNT_national.tif` and `TOTALPOP_only_complete.json`. It does not produce a NetCDF or fulfill the complete spatial stage.
 
-## Scientific operation and verification
+## 7. Computational requirements
 
-For a cell with at least one valid source, the national value is the sum of
-the valid geographic values in that cell. If no geography contributes a
-valid value, the result is NoData. A valid numeric zero is **not** absent.
-At boundaries this adds overlapping source contributions; it neither takes
-the first nor averages them. No normalization to state totals is applied.
-Geography TIFFs are passed in two-digit FIPS order through Puerto Rico (72).
+Allow space for 1,612 component TIFFs, working files and a 15-GiB operating reserve. Reference outputs occupy 9.81 GB for all 31 TIFFs plus 5.05 GB for the NetCDF. A single uncompressed Float64 plane is 8.87 GB even where most cells are NoData.
 
-The native operation is `arcpy.ia.CellStatistics(inputs, "SUM", "DATA",
-"SINGLE_BAND", 90, "AUTO_DETECT")` in WGS84 with `extent="MAXOF"`. The
-last two native arguments are retained from the original call and do not
-request a percentile instead of a SUM. The original grid registration is
-left to this *same native operation*: there is no explicit reproject, snap,
-warp, interpolate, shift-to-integer, mosaic blend or substitute sampling step.
-Because serialized component origins differ slightly, exact binary
-coincidence of every corner is not assumed. Misregistered input fails closed.
+| Run | Starting free-space requirement |
+| --- | --- |
+| All 31 variables, spatial | At least 39.84 GB on the output filesystem (includes a full native plane and the operating reserve); allow extra room for actual GIS scratch. |
+| NetCDF stage | 15 GiB reserve plus 5,046,576,081 bytes on the output filesystem. |
+| TOTALPOP only, separate output and temp volumes | 26,586,550,376 bytes on output and 7,516,192,768 bytes on temp. |
+| TOTALPOP only, same volume | 28,734,034,024 bytes free. |
 
-Alaska enters this step as **one final geography file per variable**, already
-assembled across its two longitude domains. Never add eastern/western
-county parts to the national sources as well. PR remains at its native
-position, establishing the southern edge of the `MAXOF` extent. The 2020
-national rectangle is 86,195 columns by 12,863 rows, with NoData between
-observed regions. Each output is Float64; GeoTIFF compression is lossless LZW.
+The reference TOTALPOP TIFF occupies 419,212,225 bytes; its 52 source TIFFs total 353,267,581 bytes. Final compression does not predict native temporary size. Before starting Python, select a local system temporary volume with sufficient space. In the single-variable route the code verifies the native intermediate and sidecars before the final raster copy. The floors are planning minima, not peak-use guarantees.
 
-For each variable the spatial stage independently totals the 52 geographic
-inputs and the national result. It reads 32-row windows from south to north,
-ignores native NoData, uses a NumPy Float64 sum inside each window, and
-combines window totals (then component totals) using `math.fsum`. Unknown
-or infinite values do not silently become valid zero. The accepted difference
-is `abs(national - component_sum) <= 1e-9 + 1e-12 * abs(component_sum)`
-in the variable's own units. Passing totals alone cannot detect spatial
-errors. Compare alignment, all cell masks, zeros and values to a reference
-when validating a new installation. Converting all 31 reconciled TIFFs to
-NetCDF preserves their own masks and native values without resampling.
+## 8. Scientific validation and relevant limitations
+
+For each variable the code independently sums each input and the national output in 32-row windows from south to north. It sums valid cells in Float64 per window, combines subtotals and components with `math.fsum`, and requires `abs(national_total - component_total) <= 1e-9 + 1e-12 * abs(component_total)` in the variable's units. Totals complement rather than replace tests of cell locations, masks and values.
+
+A licensed cropped-grid experiment exercised all 31 variables. Separately, a fresh full-extent TOTALPOP TIFF, assembled from all 52 components, matched the reference TIFF byte-for-byte and the archived NetCDF population grid at **all 1,108,726,285 cells**. Of those, 62,967,001 were valid, including 25,270,316 valid zeros. Neither comparison found a mask, zero-class or value difference; the TIFF maximum absolute difference and RMSE were zero. A storage-only continuation completed the final native write after the original scratch budget interrupted the command. These results verify one full-extent national variable; they do not establish a fresh full-extent 31-variable NetCDF run.

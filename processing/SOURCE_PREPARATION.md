@@ -1,6 +1,6 @@
 # Preparing the 2020 Census count inputs
 
-Use the **2020 Decennial Census Demographic and Housing Characteristics File (DHC)**, at **Census block** geography (summary level 100), not ACS estimates, redistricting tables, tract aggregates or a later-year geography. One accepted block key is 15 ASCII digits: state (2), county (3), tract (6) and block (4), concatenated in that order. The counts table retains leading zeroes. A row with a missing count is not a block with zero residents.
+The [count preparer](prepare_counts.py) converts the **2020 Decennial Census Demographic and Housing Characteristics File (DHC)** into the 29 integer counts used by the spatial allocator. Select Census blocks (summary level 100). A block GEOID concatenates state (2 digits), county (3), tract (6) and block (4), including leading zeros. A reported zero is a valid count; missing source counts prevent a complete block table.
 
 The source, geographic hierarchy and source-column descriptions are available from the Census Bureau:
 
@@ -40,4 +40,4 @@ The output has `GEOID` followed by 29 integer count columns in dictionary order.
 
 `PIXEL_LAND` and `PIXEL_WATER` appear in the dictionary for completeness but never in the block count output. They are geodesic areas in km² per grid cell and require processing the grid–block intersections and water geometry. Census block ALAND20 and AWATER20 are distinct source measures, in m² per block; they cannot substitute for gridded areas.
 
-Run the offline examples with `python -m unittest -v test_prepare_counts`. Import `prepare_counts(state, source, output)` to prepare an existing DHC extract without network access, or `fetch_dhc(state, output)` for acquisition. These source-data steps alone do not generate spatial products or the national composite.
+Run the offline examples with `python -m unittest -v test_prepare_counts`. In Python, use `prepare_counts(state, source, output)` for a local DHC extract or `fetch_dhc(state, output)` for acquisition. To pass a verified table into the spatial allocation stages, use the [geography workflow](README.md) with the **raw wide** table as its configured source.

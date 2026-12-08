@@ -1,11 +1,11 @@
 # Alaska: one state on two longitude domains
 
-Set `"state": "02"` in the geography configuration. The driver selects
-`alaska.allocate_geography`. Use the same official source-count preparation
-and the same historical block and prepared TIGER 2022 water inputs described
-in the main guide. Use a fresh output directory on a volume with room for
-county overlays, sparse arrays, domain rasters and 31 final TIFFs. An Alaska
-run is not a desktop-size demonstration. Run the small unit tests first.
+Alaska spans the antimeridian. Its allocation uses a sparse grid and separates
+the western and eastern longitude domains before assembling the statewide
+rasters. Set `"state": "02"` to select this route. Use the [matched block
+geometry and grid](GEOMETRY.md), [2020 DHC counts](SOURCE_PREPARATION.md) and
+[2022 TIGER/Line water polygons](INPUTS.md). Reserve space for county
+overlays, sparse arrays, domain rasters and 31 final TIFFs.
 
 ## Supplying the grid
 
@@ -31,14 +31,11 @@ For example, the Alaska-specific portion for paired masks is:
 }
 ```
 
-The two files above describe the **original retained grid footprint**. They
-are not the contemporary state water vector and do not supply geodesic land or
-water values. Conversely, the top-level `water` option supplies actual
-TIGER 2022 **polygons** for overlay; it is not a raster mask. Do not
-substitute the new Alaska scientific output masks for the historical inputs.
-The polygon option lets researchers reuse established sparse geometry. If
-those geometric inputs are unavailable, do not derive a statewide bounding-box
-fishnet from the block envelope: that is not the 2020 Alaska grid.
+The two masks describe the original grid footprint. The top-level `water`
+option separately supplies TIGER 2022 polygons for measured water area.
+For the [version 1.0 reference package](GEOMETRY.md), use the supplied signed-ID
+TIFF as both `fishnet` and `alaska.grid_reference`, with `fishnet_kind`
+set to `pixelid_raster`. A statewide bounding box includes unsupported cells.
 
 The native GIS stage requires ArcPy and NumPy. Paired-mask preparation also
 requires Rasterio in that interpreter; the optional mask step writes only
@@ -89,14 +86,18 @@ after all 31 TIFFs are written; on failure they remain available.
 
 `python -m unittest test_alaska` covers both longitude domains, signed negative
 IDs, stable reduction, overlap/zero/NoData, the five-decimal eligibility gate,
-and rejection of an invalid geographic representation. The curation review
-also compared 659,362 retained intersections from three county/side partitions
-to independently preserved results: all per-PIXELID count arrays matched their
-original fingerprints. On the eastern Aleutian component, values, valid-zero
-classes and masks of all 29 count TIFFs matched the recomputed data; the two
-area fields matched to within 2.8 × 10⁻¹⁷ km² with identical masks.
+and rejection of an invalid geographic representation. In a test **starting
+from retained intersections**, all per-PIXELID count arrays matched across
+659,362 intersections in three county/side partitions. On the eastern
+Aleutian component, the 29 count grids matched, and the two area fields
+agreed to within 2.8 × 10⁻¹⁷ km² with identical masks.
 
-Those tests validate the count kernel and retained domain representation, **not**
-a new end-to-end run of ArcGIS starting from raw polygons. An independent
-licensed run with the documented inputs should compare all 31 grids to the
-scientific release before claiming end-to-end reproduction.
+A different experiment **recomputed the water overlay** for the eastern
+component. All 29 counts matched, but both area checks failed. Two serial
+water clips agreed with one another on 54,834 clipped features and 66,231
+tested pixels. Compared with the retained measurements, 1,089 piece-water
+values differed before field storage or joining; 109 land pixels changed
+between zero and positive. The original clipped polygons were not retained,
+so the source of the difference remains unresolved. Neither experiment
+establishes statewide Alaska equivalence. For another run, compare all 31
+grids with the independent scientific reference.
