@@ -90,6 +90,38 @@ class Acquisition(unittest.TestCase):
 
 
 class Comparison(unittest.TestCase):
+    def test_hardlinked_self_reference_or_repeated_reference_is_not_independent(self):
+        import os
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            actual = {n:root/(n+".tif") for n in VARIABLES}
+            refs = {n:root/("ref_"+n+".tif") for n in VARIABLES}
+            for p in actual.values(): p.touch()
+            for n,p in refs.items():
+                if n == "TOTALPOP": os.link(actual[n],p)
+                else: p.touch()
+            with self.assertRaisesRegex(ValueError, "distinct"):
+                vp.independent_sources(actual,refs)
+            refs["TOTALPOP"] = refs["PIXEL_LAND"]
+            with self.assertRaisesRegex(ValueError, "distinct"):
+                vp.independent_sources(actual,refs)
+
+    def test_multiband_or_nonfloat64_independent_grid_is_rejected(self):
+        with TemporaryDirectory() as td:
+            root = Path(td); paths={}; refs={}
+            profile=dict(driver="GTiff",width=1,height=1,count=1,dtype="float64",
+                         crs="EPSG:4326",transform=from_origin(-75,39,1/240,1/240))
+            for n in VARIABLES:
+                for folder, label in ((paths,"candidate-"),(refs,"reference-")):
+                    p = folder[n] = root/(label+n+".tif")
+                    with rasterio.open(p,"w",**profile) as ds: ds.write(np.ones((1,1)),1)
+            nc = write_netcdf("fixture",paths,root/"sample.nc")
+            for bad in ({"count":2},{"dtype":"float32"}):
+                with rasterio.open(refs["TOTALPOP"],"w",**{**profile,**bad}) as ds:
+                    ds.write(np.ones((1,1)),1)
+                with self.assertRaisesRegex(ValueError,"single-band Float64"):
+                    vp.run(paths,nc,refs,{n:1 for n in VARIABLES})
+
     def test_count_denominator_is_bound_to_state_and_full_universe(self):
         with TemporaryDirectory() as td:
             p = Path(td)/"counts.csv"

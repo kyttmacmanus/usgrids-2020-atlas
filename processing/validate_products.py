@@ -189,11 +189,29 @@ def assess(m, kind, source=None):
     m["pass"] = bool(n and structure and numerical and not m.get("independent_loss_accounting_required"))
 
 
+def independent_sources(files, refs):
+    """Reject self-comparisons and filesystem aliases; provenance of a distinct copy is the caller's responsibility."""
+    if set(refs) != set(VARIABLES):
+        raise ValueError("An independent TIFF is required for each of the 31 variables")
+    def identity(path):
+        value = str(path)
+        if value.startswith("/vsizip/"):
+            return ("archive-member", value)
+        info = Path(path).stat()
+        return ("file", info.st_dev, info.st_ino)
+    candidates = {identity(x) for x in files.values()}
+    reference = {identity(x) for x in refs.values()}
+    if candidates & reference or len(reference) != len(VARIABLES):
+        raise ValueError("Independent references must be distinct from the candidates and from each other")
+
+
 def run(files, ncpath, refs=None, totals=None):
     """Read all 31 variables; never load a whole 2-D raster or NetCDF variable."""
     rows = {}
     if refs and totals is None:
         raise ValueError("The independent comparison requires canonical block counts")
+    if refs is not None:
+        independent_sources(files, refs)
     with rasterio.open(files["TOTALPOP"]) as grid, netCDF4.Dataset(ncpath) as nc:
         grid_metadata(nc,grid)
         for name in VARIABLES:
@@ -207,7 +225,10 @@ def run(files, ncpath, refs=None, totals=None):
                     raise ValueError(f"{name}: incorrect NetCDF scientific metadata")
                 b = stack.enter_context(rasterio.open(refs[name])) if refs else None
                 if b:
-                    check_grid(b,a)
+                    # check_grid validates the second operand's band count and type.
+                    # The candidate was checked above; independently require the comparison
+                    # raster to be single-band Float64 as well, before reading band 1.
+                    check_grid(a,b)
                 areas = cell_areas(b) if b and name in AREAS else None
                 row = rows[name] = {"format":metrics()}
                 if b:
