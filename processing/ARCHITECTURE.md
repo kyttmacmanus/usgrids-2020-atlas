@@ -2,6 +2,8 @@
 
 Start at [the processing guide](README.md). The command `python usgrids.py CONFIG --stage STAGE` selects either one geography (`state`, two-digit Census FIPS) or national assembly (`kind: national`). Select one scientific stage at a time or use `all` for the dependency chain. Data acquisition and native geometry restoration are separate preparation steps: the CLI does not locate missing datasets or synthesize a fishnet.
 
+An independently reconstructed [Delaware/DC fishnet generator](generate_verified_fishnet.py) is an alternative to restoring saved vertices for those two geographies. It runs before the spatial CLI and requires matched polygon support and the empty native template.
+
 ## From sources to products
 
 For one geography, the count preparer converts a wide Census block table to 29 canonical counts. The spatial stage joins on GEOID, intersects blocks with water and indexed grid cells, allocates counts, and writes 31 GeoTIFFs. The converter writes NetCDF using the TIFFs' individual masks. For national assembly, the component TIFFs replace the block tables and overlays as inputs; the national stage reconciles 52 geographic components per variable and calls the same NetCDF converter.
@@ -17,6 +19,7 @@ For one geography, the count preparer converts a wide Census block table to 29 c
 | [national.py](national.py) | Resolves FIPS-ordered component rasters, checks registration and storage, performs the native cellwise SUM, reconciles totals and calls the NetCDF writer. Also supports one full-extent TOTALPOP TIFF. |
 | [grid_netcdf.py](grid_netcdf.py) | Converts a complete 31-variable TIFF mapping to one NetCDF4 for a geography or the nation. Checks dimensions, WGS84 and cell alignment; preserves Float64 values, numeric zeros and per-variable masks. |
 | [obtain_geometry.py](obtain_geometry.py) | Downloads an original HTTPS file to a new path and verifies trusted expected length and SHA-256 before accepting it. |
+| [generate_verified_fishnet.py](generate_verified_fishnet.py) | Generates grid polygons from matched Delaware or DC blocks, checks the footprint and ordered native geometry against independent references, and reopens the new geodatabase. Rejects other geographies. |
 | [reference_geometry.py](reference_geometry.py) | Decodes the supplied ordinary-grid package, verifies source digests, and optionally restores the ordered cells into an empty native-precision FileGDB. This is lossless restoration **from** production vertices, not generation of the original fishnet. |
 | [reference_blocks.py](reference_blocks.py) | Verifies the matched block Shapefile family against its geography's specification; restores the native block feature class when required. Puerto Rico uses its verified Shapefile directly. |
 | [native_reference_io.py](native_reference_io.py) | Shared low-level restoration support: checks and expands empty native templates, opens the GDAL library bundled with Pyogrio, and inserts explicit feature IDs, fields and ordered well-known binary (WKB) geometries. |
@@ -34,6 +37,7 @@ Run `python -m unittest discover -v` from this directory in the portable Python 
 | [test_science.py](test_science.py) | State routing, changed upstream inputs, GEOID joins, allocation eligibility and synthetic TIFF-to-NetCDF preservation of grid, values and masks. |
 | [test_alaska.py](test_alaska.py) | Signed identifiers on both sides, whole-block partitions, count eligibility, stable accumulation, mask support and rejection of invalid reference grids. |
 | [test_national.py](test_national.py) | FIPS order, valid/NoData reduction, alignment and totals; single-variable input scope, disk reservation and failure handling for native intermediates. |
+| [test_generated_fishnet.py](test_generated_fishnet.py) | Checks the first Delaware cell’s exact native vertices/ring order and verifies that unsupported jurisdictions are rejected before input is opened. |
 | [test_reference_geometry.py](test_reference_geometry.py) | Verified acquisition to a new path, HTTPS-only URLs and exact binary decoding of ordered signed IDs and polygon vertices. |
 
 For installation-level validation compare a fresh result with an independent scientific reference across **all** cells, including the valid-zero class, and compare TIFF and NetCDF for each variable separately. The [Alaska](ALASKA.md) and [national](NATIONAL.md) guides distinguish empirical results from untested spatial coverage.

@@ -1,6 +1,6 @@
 # Attribution and license
 
-**Dataset authors (citation order):** Kytt MacManus, Hieu Tran, Juan F. Martinez, Alex de Sherbinin, and Greg Yetman. The Center for International Earth Science Information Network (CIESIN), Columbia University, produced USGRIDS 2020. Cite the edition you used: [NetCDF](https://doi.org/10.7910/DVN/GK6BXP) or [GeoTIFF](https://doi.org/10.7910/DVN/JJYP3A).
+**Dataset authors (citation order):** Kytt MacManus, Hieu Tran, Juan F. Martinez, Alex de Sherbinin, and Greg Yetman. CIESIN, Columbia University, produced USGRIDS 2020. Cite the edition you used: [NetCDF](https://doi.org/10.7910/DVN/GK6BXP) or [GeoTIFF](https://doi.org/10.7910/DVN/JJYP3A).
 
 Hieu Tran wrote the [original USGRIDs processing scripts](https://github.com/ciesin-geospatial/USGRIDs/tree/0a3e4c87b9449369ccb67dd05f05ce4ffbbdcbc5). This implementation carries forward their geodesic land-area allocation and native grid operations and makes the geography-specific inputs and parameters explicit. The U.S. Census Bureau provides the 2020 Demographic and Housing Characteristics File and the 2022 TIGER/Line area-water polygons. Earlier project work also used IPUMS NHGIS. We thank Lina Montoya Restrepo for her review and recommendations on the Scientific Atlas.
 
