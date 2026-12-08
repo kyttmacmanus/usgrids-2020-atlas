@@ -1,8 +1,14 @@
 # USGRIDS 2020 scientific processing
 
-USGRIDS turns 2020 Census block counts into estimates on a 15-arc-second longitude–latitude grid. For each of the 50 states, the District of Columbia, and Puerto Rico, it produces 29 count GeoTIFFs, two area GeoTIFFs, and a NetCDF containing the same 31 variables. Cell values can be fractional: they estimate the portion of a block's count allocated to the land in a grid cell. The [national workflow](NATIONAL.md) sums the 52 completed geography datasets at their geographic locations.
+USGRIDS 2020 allocates demographic and housing counts from 2020 Census blocks to a 15-arc-second geographic grid using land-area-weighted spatial allocation. It estimates how much of each block's count belongs to the land in each intersecting cell. Values may therefore be fractional. Each of the 50 states, the District of Columbia and Puerto Rico has 29 count GeoTIFFs, two area GeoTIFFs and a NetCDF containing the same 31 variables. The [national workflow](NATIONAL.md) sums the 52 geographic components at their grid locations.
+
+![Block A's 12 people allocate 8 and 4 to cells 101 and 102; block B contributes 3 more to cell 102.](docs/allocation-example.svg)
+
+In this hypothetical example, block A's 0.08 km² includes 0.02 km² of water. Its density is 12 ÷ 0.06 = 200 people per km² of block land. The two pieces contribute 8 and 4 people. Adding block B's 3 people gives cell totals of 8 and 7. The calculation uses land, not total polygon area; cell boundaries do not change the block's source count. The [allocation rules](#how-land-area-allocation-works) below also cover ineligible pieces and valid zeros.
 
 ## Start with one geography
+
+**[Reproduce Delaware: acquire inputs, restore the native grid, run the allocation, and compare all 31 outputs](DELAWARE.md).** The walkthrough separates exact TIFF-to-NetCDF equivalence from agreement with an independently distributed reference.
 
 Run commands from `processing/`. [Prepare the count table](SOURCE_PREPARATION.md), [obtain the matched grid and blocks](GEOMETRY.md), and [prepare area-water polygons](INPUTS.md). Use [the Delaware configuration](example.delaware.json) for a first run. Its paths are examples; copy it to your own configuration directory, point it to your files and choose a new output directory whose parent already exists. Paths resolve relative to the configuration file.
 

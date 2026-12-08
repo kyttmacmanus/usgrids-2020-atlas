@@ -14,7 +14,7 @@ The source, geographic hierarchy and source-column descriptions are available fr
 From this directory, on Python 3.11:
 
 ```console
-python prepare_counts.py --geography DE --fetch-to dhc_DE.csv
+python prepare_counts.py --geography DE --fetch-to dhc_DE.csv --cache dhc_responses
 python prepare_counts.py --geography DE --input dhc_DE.csv --output counts_DE.csv
 ```
 
@@ -25,6 +25,8 @@ Only online retrieval needs the personal `CENSUS_API_KEY` environment variable s
 `--input` takes a UTF-8 comma-delimited **wide block count table**, or a ZIP containing exactly one such CSV. It is **not** a reader for the Census segmented summary-file ZIP format. Required columns are the 95 DHC inputs obtained by expanding the 29 count expressions in `variable_definitions.csv`, plus at least one supported key representation: `GEOID` (15 digits), `GEO_ID` (1000000US plus 15 digits), or **all four** Census API component columns (`state, county, tract, block`). If multiple representations are supplied they must agree. Inputs are nonnegative integer counts. Empty, suppressed, negative or fractional counts, undocumented substitute columns, and absent blocks are not filled or estimated.
 
 ## Verify the block universe
+
+The optional `--cache` stores complete, hashed response batches for this 2020 DHC query in a private working directory. Restart the same fetch command after interruption. Its API query cache contains only public parameters and Census responses, never the session key. Reuse verifies each saved response's digest before the block joins and full-state GEOID check; an incomplete or changed response does not authorize a partial statewide table.
 
 `geographies.csv` enumerates the **public 2020 DHC block geography**, not scientific output checksums. The block count and `sorted_geoid_sha256` can be reproduced from the IDs of the direct-official DHC input tables or independently by querying only block geography and NAME:
 

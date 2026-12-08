@@ -1,6 +1,8 @@
 # Reference grids and block geometry
 
-A fishnet is the indexed set of grid-cell polygons used in the block overlay. A block is a Census source polygon identified by its 15-digit GEOID. Reproducing the released grid requires both the matching fishnet and the block geometry with its original coordinate storage precision and feature order. The scientific geography ZIP supplies the blocks; the separate **USGRIDS 2020 reference geometry, version 1.0** package supplies the grid and native restoration specifications.
+The grid used to allocate Census counts is a scientific input. **USGRIDS 2020: Reference Grid Geometry** preserves that production grid for each of the 52 geographies: 51 sets of indexed cell polygons (fishnets) and Alaska’s sparse signed-ID raster. Restore the package for the geography of interest; there is no need to reconstruct a national grid first. The separate geography ZIP from either scientific edition supplies the Census block polygons, identified by 15-digit GEOID. The companion supplies the grid and the specifications needed to preserve native geometry, feature order and coordinate precision.
+
+Exact restoration answers a specific question: are these the spatial inputs used in production? It does not by itself establish that a new overlay or a resulting demographic raster is identical. Test new outputs separately against an independent scientific reference.
 
 ## What to obtain
 

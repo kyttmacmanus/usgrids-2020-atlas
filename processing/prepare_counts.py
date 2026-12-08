@@ -352,9 +352,42 @@ def _fetch_counties(geo, output, request, target, counties):
                 sorted_geoid_sha256=digest)
 
 
-def fetch_dhc(state, output):
-    """Acquire block-level year-2020 DHC inputs for one included jurisdiction."""
-    return _fetch(geography(state),output,_request)
+def cached_request(directory, request):
+    """Checkpoint complete official response batches, keyed by dataset and public query.
+
+    A single closed file contains a length-independent SHA-256 line followed by
+    the response. It reaches its immutable cache name only after a complete write.
+    Hashes detect accidental alteration, not source authority: use a private
+    cache populated from the official endpoint, not a third-party response cache.
+    """
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    def read_or_fetch(params):
+        if any(k.lower() not in {"get","for","in"} for k,_ in params):
+            raise ValueError("Only public DHC query parameters may enter the response cache")
+        name = hashlib.sha256(json.dumps([BASE,params],separators=(",",":")).encode("ascii")).hexdigest()
+        path = directory / (name+".response")
+        if path.exists():
+            with path.open("rb") as f:
+                expected = f.readline(66).rstrip(b"\n")
+                data = f.read()
+            if hashlib.sha256(data).hexdigest().encode("ascii") != expected:
+                raise ValueError("A saved Census response changed; select a clean cache before retrying")
+            return json.loads(data)
+        result = request(params)
+        data = json.dumps(result,ensure_ascii=True,separators=(",",":")).encode("ascii")
+        with tempfile.TemporaryDirectory(dir=directory) as temporary:
+            stage = Path(temporary)/"response"
+            with stage.open("xb") as f:
+                f.write(hashlib.sha256(data).hexdigest().encode("ascii")+b"\n"+data)
+            os.link(stage,path)
+        return result
+    return read_or_fetch
+
+
+def fetch_dhc(state, output, cache=None):
+    """Acquire block-level year-2020 DHC inputs; optionally resume verified field batches."""
+    return _fetch(geography(state),output,cached_request(cache,_request) if cache is not None else _request)
 
 
 def main():
@@ -366,11 +399,14 @@ def main():
     group.add_argument("--fetch-to", type=Path, help="Fetch a new raw wide state DHC CSV using CENSUS_API_KEY")
     group.add_argument("--verify-geography", action="store_true", help="Reproduce block key-set receipt from the Census geography API")
     parser.add_argument("--output", type=Path, help="New canonical CSV (required with --input)")
+    parser.add_argument("--cache", type=Path, help="Local reusable response directory (only with --fetch-to)")
     args=parser.parse_args()
     if (args.input is None) != (args.output is None):
         parser.error("--output is required with --input and is not used with --fetch-to")
+    if args.cache is not None and args.fetch_to is None:
+        parser.error("--cache applies only to --fetch-to")
     result=(verify_geography(args.geography) if args.verify_geography else
-            fetch_dhc(args.geography,args.fetch_to) if args.fetch_to else
+            fetch_dhc(args.geography,args.fetch_to,args.cache) if args.fetch_to else
             prepare_counts(args.geography,args.input,args.output))
     print(json.dumps(result,indent=2))
 

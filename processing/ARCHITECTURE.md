@@ -6,6 +6,27 @@ An independently reconstructed [Delaware/DC fishnet generator](generate_verified
 
 ## From sources to products
 
+```mermaid
+flowchart TD
+  D["Official 2020 Census DHC"] --> P["prepare_counts: 29 counts by GEOID"]
+  A["acquire_inputs: science ZIP + reference geometry"] --> B["reference_blocks + reference_geometry: native blocks and indexed grid"]
+  W["acquire_inputs: 3,222 TIGER water ZIPs"] --> C["water_catalog: ordered polygon components"]
+  P --> R["usgrids → run_geography"]
+  B --> R
+  C --> R
+  R --> S["land_allocation: standard or county-partitioned overlay"]
+  R --> K["alaska: signed-ID, two-domain allocation"]
+  S --> T["31 TIFFs for one geography"]
+  K --> T
+  T --> N["national: sum on the national grid across 52 geographies"]
+  N --> U["31 national TIFFs"]
+  T --> F["grid_netcdf: format conversion"]
+  U --> F
+  F --> V["validate_products: TIFF vs NetCDF; geography vs independent reference"]
+  T --> V
+  U --> V
+```
+
 For one geography, the count preparer converts a wide Census block table to 29 canonical counts. The spatial stage joins on GEOID, intersects blocks with water and indexed grid cells, allocates counts, and writes 31 GeoTIFFs. The converter writes NetCDF using the TIFFs' individual masks. For national assembly, the component TIFFs replace the block tables and overlays as inputs; the national stage reconciles 52 geographic components per variable and calls the same NetCDF converter.
 
 | Python module | Role, inputs and outputs |
@@ -14,6 +35,8 @@ For one geography, the count preparer converts a wide Census block table to 29 c
 | [run_geography.py](run_geography.py) | Resolves config-relative paths, validates a state's count receipt, calls water preparation and the standard or Alaska allocator, writes TIFF mappings and invokes the NetCDF interpreter. |
 | [prepare_counts.py](prepare_counts.py) | Retrieves official Census DHC county/block batches or reads a local CSV, joins fields by block GEOID, evaluates the count definitions, and checks block coverage, integers and demographic identities. |
 | [water_catalog.py](water_catalog.py) | Checks extracted 2022 TIGER/Line county Shapefile membership and sidecars; writes a sibling configuration with all water polygons in county-code order. Spatial merging and clipping take place in ArcPy. |
+| [acquire_inputs.py](acquire_inputs.py) | Acquires exact year-2022 county ZIPs from Census, safely extracts and rechecks individual members, and verifies existing science and companion inputs. Can resolve published original files through Harvard's read-only API; authenticated managed transfers remain at the repository. |
+| [validate_products.py](validate_products.py) | Reads an explicit 31-TIFF mapping and its NetCDF in 256 × 256 windows. An optional independent geography TIFF archive and canonical block counts enable spatial and population comparisons. Returns JSON metrics and a nonzero exit for a failed scientific comparison. |
 | [land_allocation.py](land_allocation.py) | Prepares state water; measures geodesic block and piece areas; computes count contributions; aggregates by PIXELID and rasterizes count and area fields, including county-partitioned overlays. |
 | [alaska.py](alaska.py) | Uses shared block/piece geometry operations and Alaska's sparse signed cell IDs. Separates western/eastern footprints, adds shared-cell contributions in stable order, and places counts and areas on the same crop with their respective masks. |
 | [national.py](national.py) | Resolves FIPS-ordered component rasters, checks registration and storage, performs the native cellwise SUM, reconciles totals and calls the NetCDF writer. Also supports one full-extent TOTALPOP TIFF. |
@@ -39,5 +62,6 @@ Run `python -m unittest discover -v` from this directory in the portable Python 
 | [test_national.py](test_national.py) | FIPS order, valid/NoData reduction, alignment and totals; single-variable input scope, disk reservation and failure handling for native intermediates. |
 | [test_generated_fishnet.py](test_generated_fishnet.py) | Checks the first Delaware cell’s exact native vertices/ring order and verifies that unsupported jurisdictions are rejected before input is opened. |
 | [test_reference_geometry.py](test_reference_geometry.py) | Verified acquisition to a new path, HTTPS-only URLs and exact binary decoding of ordered signed IDs and polygon vertices. |
+| [test_acquisition_validation.py](test_acquisition_validation.py) | Ordered county catalog, archive integrity and safe extraction, field-batch resume, public metadata/duplicate guards, and synthetic checks of grid axes, masks, units, count loss and valid zeros. |
 
 For installation-level validation compare a fresh result with an independent scientific reference across **all** cells, including the valid-zero class, and compare TIFF and NetCDF for each variable separately. The [Alaska](ALASKA.md) and [national](NATIONAL.md) guides distinguish empirical results from untested spatial coverage.
