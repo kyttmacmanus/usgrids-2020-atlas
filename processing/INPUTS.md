@@ -1,44 +1,27 @@
-# Obtaining inputs for a geography
+# Choosing inputs for one geography
 
-Use a separate directory for inputs and a fresh directory for each run. The
-examples are templates, not invitations to infer a grid from a place name. A
-geography selects a set of Census records and a GIS processing route; it does
-not set the geodetic precision of a feature class.
+A state code selects a Census block universe and an allocation route. A reproducible run also needs the same spatial inputs: the block polygons, indexed grid and water polygons. The Delaware examples below use FIPS `10`. Keep complete Shapefile families together and preserve file geodatabases as directories.
 
-| Input | Obtain or prepare | Required characteristics |
-|---|---|---|
-| Counts | [2020 Census DHC API](https://api.census.gov/data/2020/dec/dhc.html). Use the supplied `prepare_counts.py --geography DE --fetch-to de_dhc_blocks.csv`, or supply the matching wide block CSV. | Exact 2020 tabulation-block keys; all fields used in `variable_definitions.csv`. Keep leading zeroes. Neither ACS estimates nor the 2010 Census are substitutes. |
-| Block polygons | Use the prepared geography-specific USGRIDS block features from the input data provider. [2020 Census TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2020.html) documents the underlying tabulation geography. The USGRIDS geography archive also includes a block Shapefile. | WGS84 polygon, one row per 15-digit GEOID, county code available for county processing. Feature class spatial reference, XY resolution/tolerance, geometry, multipart representation and feature order matter. A generic 2020 Census download or an export to a new format is **not proved interchangeable** with the prepared production features. For PR the scientific workflow used the prepared Puerto Rico block Shapefile. |
-| Area water | [2022 TIGER/Line AREAWATER archives](https://www2.census.gov/geo/tiger/TIGER2022/AREAWATER/). Download and extract the county Shapefile families; keep their names/sidecars. No newer water vintage. | All 3,222 components of the 52 included jurisdictions, in increasing five-digit county FIPS order. In the production inputs they contain 2,256,266 features. A merge of only the selected state's water can omit water across a state boundary. |
-| Analysis fishnet | Obtain the supplied USGRIDS fishnet for the selected geography from the input data provider, including its CRS/precision and numeric `PIXELID`. The ordinary historical input is a feature class, not a TIFF of demographic values. | WGS84 polygon grid, one unique ID per cell, exact cell geometry and offset. The nominal `0.00416666665`-degree size does **not** determine grid origin, mask or IDs. Do not build a replacement from a rounded bounding box. Alaska has its own signed-ID grid and sparse coverage; see its configuration/guide. |
+| Input | Source and required properties |
+| --- | --- |
+| Block counts | [2020 Census Demographic and Housing Characteristics File](https://api.census.gov/data/2020/dec/dhc.html), block level, complete GEOID coverage and the fields in the [variable dictionary](variable_definitions.csv). See [source preparation](SOURCE_PREPARATION.md). |
+| Block polygons | The block Shapefile inside either USGRIDS scientific geography ZIP, with its corresponding companion block specification. Retain WGS84 coordinates, native precision, feature order, county code and 15-digit GEOID, including leading zeros. Restore the native feature class for 51 geographies; Puerto Rico uses its verified Shapefile directly. See [geometry restoration](GEOMETRY.md). [2020 TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2020.html) describes the underlying tabulation geography. |
+| Analysis fishnet | The companion geometry package for the same geography. For 51 geographies restore the ordered polygons and `PIXELID`; for Alaska use its sparse signed-ID reference raster. The original generation procedure has not been demonstrated from upstream inputs. A new rectangular grid with nominal 15-arc-second cells does not supply the matched vertices, IDs or support. |
+| Area-water polygons | Use the matched prepared state clip, the complete prepared national merge, or all [2022 TIGER/Line AREAWATER](https://www2.census.gov/geo/tiger/TIGER2022/AREAWATER/) county components. Water across a state boundary can intersect its blocks, so a list restricted to one state's counties can omit relevant features. |
 
-Starting from extracted water files, build a configuration next to your template:
+## Water modes
 
-```text
-python water_catalog.py inputs/tiger2022 example.delaware.json delaware.full_water.json
-python run_geography.py delaware.full_water.json --stage check
+- **`prepared`:** one matched WGS84 state water clip. The Delaware reference has 1,473 features; matching that count alone does not establish polygon identity.
+- **`nationwide`:** one national merged polygon layer containing the 2,256,266 features from the matched 2022 inputs. The spatial stage clips the **blocks** with these water polygons.
+- **`ordered_components`:** extract the 3,222 official county archives for the 52 jurisdictions, retaining `.shp`, `.shx`, `.dbf` and `.prj`. The following command validates county membership, sidecars and order, then writes a sibling configuration:
+
+```console
+python water_catalog.py inputs/tiger2022 de.json de.full_water.json
+python usgrids.py de.full_water.json --stage check
 ```
 
-The first command reads existing files and writes a new JSON. It checks county
-membership and sidecars, not archive authenticity. Obtain archives directly from
-Census. ArcPy, not this script, merges the component polygons. A prepared
-nationwide layer or a known-compatible state water clip can be reused through the
-other documented water modes. A reference grid, ALAND/AWATER attribute, or a
-published PIXEL_WATER value cannot stand in for water geometry.
+Use the generated configuration for **all** stages. ArcGIS merges the polygons in five-digit county FIPS order and clips the block features in WGS84. The county catalog validates membership, not coordinate fidelity. A Census ALAND/AWATER attribute or gridded area product is not the water polygon used in these overlays.
 
-For other input configurations see `example.puerto_rico.json` (block Shapefile),
-`example.minnesota.json` (county processing) and `example.alaska.json` (sparse
-signed-ID grid). In these examples the nationwide water input is the complete
-merged layer, not the water for one geography.
+## Choosing a processing route
 
-**Reproducibility boundary:** this software package does not distribute the
-prepared block geodatabases or the matched analysis fishnets. No public download
-for the complete matching ordinary fishnet collection has been verified. Until
-the provider deposits or identifies those inputs, the exact spatial workflow is
-runnable by researchers who possess them, not yet from public Census downloads
-alone. If you use a different geometry, label the result accordingly and
-validate it independently before treating it as the USGRIDS grid.
-
-See [the matched geometry input guide](GEOMETRY.md) for the lossless ordinary
-fishnet packages, the original Alaska signed-ID grid, and how to verify and
-recover the native-precision block geometry from the scientific Shapefile.
+Start from [Delaware](example.delaware.json) for the standard route, [Puerto Rico](example.puerto_rico.json) for direct Shapefile geometry, [Minnesota](example.minnesota.json) for county partitions, and [Alaska](ALASKA.md) for its sparse grid and longitude domains. Use [the geometry guide](GEOMETRY.md) for package names, fixity, access status and verification. Public Census inputs alone are insufficient for exact spatial reproduction while the matched companion packages lack a verified public endpoint.
