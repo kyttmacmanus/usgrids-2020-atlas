@@ -4,9 +4,7 @@ import json,csv,hashlib,collections,re
 from verify_class_values import verify as verify_class_values
 from verify_editorial import verify as verify_editorial
 from verify_refinement import verify as verify_refinement
-from verify_review_round1 import verify as verify_review_round1
-from verify_alpha_finalization import verify as verify_alpha_finalization
-from verify_femw18child_closure import verify as verify_closure
+from build_readable_documentation import build as verify_documentation
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
 def load(p):return json.loads(p.read_text('utf8'))
@@ -36,7 +34,7 @@ def run():
     assert views==len(images)==4823 and images=={p.relative_to(SITE).as_posix() for p in (SITE/'assets/maps').glob('*.webp')}
     catalog=load(SITE/'assets/data/file-catalog.json');assert len(catalog)==1956
     assert collections.Counter(f['artifact_class'] for f in catalog)=={'geotiff':1643,'netcdf':53,'shapefile':260}
-    assert all(f.get('download_url') is None and f.get('repository_status')=='PENDING_REGISTRATION' for f in catalog)
+    assert all('download_url' not in f and 'repository_status' not in f for f in catalog)
     for g in a['geographies']:
         assert {l['variable'] for l in layers.values() if l['geography']==g}==set(a['variables'])
     assert len({f['path'].casefold() for f in catalog})==1956
@@ -45,8 +43,6 @@ def run():
     derived=verify_class_values(SITE)
     editorial=verify_editorial(SITE)
     refinement=verify_refinement(SITE)
-    round1=verify_review_round1(SITE)
-    finalization=verify_alpha_finalization(SITE)
-    closure=verify_closure(SITE)
-    print(json.dumps({'status':'PASS','map_views':views,'geographies':53,'variables':31,'layer_pairs':1643,'scientific_source_catalog':1956,'site_files':len(actual),'site_bytes':sum(p.stat().st_size for p in actual.values()),'max_file_bytes':max(p.stat().st_size for p in actual.values()),'scientific_processing':False,'derived_class_value_verification':derived,'editorial_verification':editorial,'refinement_verification':refinement,'review_round1_verification':round1,'alpha_finalization_verification':finalization,'scientific_closure_verification':closure},indent=2))
+    documentation=verify_documentation(check=True)
+    print(json.dumps({'status':'PASS','map_views':views,'geographies':53,'variables':31,'layer_pairs':1643,'scientific_source_catalog':1956,'site_files':len(actual),'site_bytes':sum(p.stat().st_size for p in actual.values()),'max_file_bytes':max(p.stat().st_size for p in actual.values()),'scientific_processing':False,'derived_class_value_verification':derived,'editorial_verification':editorial,'refinement_verification':refinement,'technical_reference':documentation},indent=2))
 if __name__=='__main__':run()

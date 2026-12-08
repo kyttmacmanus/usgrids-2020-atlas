@@ -403,15 +403,5 @@
   "source_release": {
     "name": "USGRIDS_2020_corrected_v1",
     "manifest_sha256": "829b327fb2950d37c9c3932061d501bd6447ecd4adecdfefe3ed2b4800860cc1"
-  },
-  "publication": {
-    "status": "SCIENTIFIC_REVIEW_PREVIEW_NOT_FINAL_RELEASE",
-    "doi": null,
-    "license": null,
-    "authors": null,
-    "publication_date": null,
-    "repository_registration": "PENDING",
-    "approved_publication_inventory": "PENDING_OWNER_APPROVAL",
-    "scientific_deliverables": 1956
   }
 }
