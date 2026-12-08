@@ -68,5 +68,10 @@ def verify(site=None):
     for p in site.glob('*.html'):
         html=p.read_text('utf8');assert html.count('assets/editorial.js?')==1 and html.count('assets/editorial.css?')==1
         assert html.index('assets/editorial.js?')<html.index('assets/site.js?')
+    for name in ['index','explore','compare','methods']:
+        page=(site/(name+'.html')).read_text('utf8')
+        fallback=re.search(r'<noscript>(.*?)</noscript>',page,re.S).group(1)
+        for href in ['data.html#edition-downloads','assets/docs/USGRIDS_2020_Dataset_Documentation.pdf','documentation.html','feedback.html']:
+            assert ('href="'+href+'"') in fallback,(name,href)
     return {'status':'PASS','dictionary_variables':31,'category_coverage':'31/31','logical_products':1748,'physical_files':1956,'geotiff':1643,'netcdf':53,'complete_shapefile_sets':52,'shapefile_components':260,'derived_statistics_files_unchanged':32,'author_order':AUTHORS,'exact_funding_sentence':True,'manual_workflow_unchanged':True,'scientific_processing':False}
 if __name__=='__main__':print(json.dumps(verify(),indent=2))
