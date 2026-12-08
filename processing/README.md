@@ -4,8 +4,6 @@ USGRIDS turns 2020 Census block counts into estimates on a 15-arc-second longitu
 
 ## Start with one geography
 
-Follow [Delaware from Census inputs to 31 checked grids](REPRODUCIBILITY.md) for a worked example with commands, configuration and numerical outcomes. It separates what can be tested offline from the spatial steps that require matched geometry and licensed GIS.
-
 Run commands from `processing/`. [Prepare the count table](SOURCE_PREPARATION.md), [obtain the matched grid and blocks](GEOMETRY.md), and [prepare area-water polygons](INPUTS.md). Use [the Delaware configuration](example.delaware.json) for a first run. Its paths are examples; copy it to your own configuration directory, point it to your files and choose a new output directory whose parent already exists. Paths resolve relative to the configuration file.
 
 ```console
