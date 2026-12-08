@@ -11,6 +11,14 @@ A state code selects a Census block universe and an allocation route. A reproduc
 
 ## Water modes
 
+To acquire the exact inputs directly from the [Census 2022 distribution](https://www2.census.gov/geo/tiger/TIGER2022/AREAWATER/), run:
+
+```console
+python acquire_inputs.py water inputs/water_zips inputs/tiger2022
+```
+
+The [county source catalog](docs/tiger2022-areawater.csv) contains the five-digit county codes, original byte counts and SHA-256 fingerprints measured on Census's ZIPs. These are source identities, not hashes of scientific outputs. The 3,222 ZIPs total 1,158,776,340 bytes; allow additional space for extracted files and the ArcGIS merge. Re-running this command rechecks existing originals and extracted members and downloads only missing county ZIPs. A conflict stops the workflow without replacing a file. Use `--offline` to require cached ZIPs, or `--verify-existing` for a read-only check of a complete cache and extraction. `--sample-county 10001` is a diagnostic only, not a state water preparation route.
+
 - **`prepared`:** one matched WGS84 state water clip. The Delaware reference has 1,473 features; matching that count alone does not establish polygon identity.
 - **`nationwide`:** one national merged polygon layer containing the 2,256,266 features from the matched 2022 inputs. The spatial stage clips the **blocks** with these water polygons.
 - **`ordered_components`:** extract the 3,222 official county archives for the 52 jurisdictions, retaining `.shp`, `.shx`, `.dbf` and `.prj`. The following command validates county membership, sidecars and order, then writes a sibling configuration:
