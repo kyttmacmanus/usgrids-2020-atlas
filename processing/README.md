@@ -53,4 +53,4 @@ For a scientific comparison, inspect grid dimensions, transform, CRS, variable-s
 
 ## Data and credit
 
-The [Scientific Atlas](https://kyttmacmanus.github.io/usgrids-2020-atlas/) provides maps and edition access information. The edition identifiers are [NetCDF — 10.7910/DVN/GK6BXP](https://doi.org/10.7910/DVN/GK6BXP) and [GeoTIFF — 10.7910/DVN/JJYP3A](https://doi.org/10.7910/DVN/JJYP3A). The [geometry guide](GEOMETRY.md) describes the separate reference inputs. See [attribution and software license](ATTRIBUTION.md) for dataset authorship, acknowledgments and use of this implementation.
+The [Scientific Atlas](https://kyttmacmanus.github.io/usgrids-2020-atlas/) provides maps and edition access information. The edition identifiers are [NetCDF — 10.7910/DVN/GK6BXP](https://doi.org/10.7910/DVN/GK6BXP) and [GeoTIFF — 10.7910/DVN/JJYP3A](https://doi.org/10.7910/DVN/JJYP3A). The [geometry guide](GEOMETRY.md) describes the inputs provided by [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE). See [attribution and software license](ATTRIBUTION.md) for dataset authorship, acknowledgments and use of this implementation.

@@ -1,6 +1,6 @@
 # Software architecture
 
-Start at [the processing guide](README.md). The command `python usgrids.py CONFIG --stage STAGE` selects either one geography (`state`, two-digit Census FIPS) or national assembly (`kind: national`). Select one scientific stage at a time or use `all` for the dependency chain. Data acquisition and native geometry restoration are separate preparation steps: the CLI does not locate missing datasets or synthesize a fishnet.
+Start at [the processing guide](README.md). The command `python usgrids.py CONFIG --stage STAGE` selects either one geography (`state`, two-digit Census FIPS) or national assembly (`kind: national`). Select one scientific stage at a time or use `all` for the dependency chain. Data acquisition and native restoration from [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE) are separate preparation steps: the CLI does not locate missing datasets or synthesize a fishnet.
 
 An independently reconstructed [Delaware/DC fishnet generator](generate_verified_fishnet.py) is an alternative to restoring saved vertices for those two geographies. It runs before the spatial CLI and requires matched polygon support and the empty native template.
 
