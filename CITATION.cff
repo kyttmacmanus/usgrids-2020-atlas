@@ -32,5 +32,6 @@ references:
     data-type: "GeoTIFF and matching geography-specific block Shapefiles"
   - type: data
     title: "USGRIDS 2020: Reference Grid Geometry"
+    doi: 10.7910/DVN/3W1VLE
     authors: *dataset_authors
     data-type: "Exact scientific input geometry for native restoration"
