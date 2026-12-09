@@ -7,7 +7,7 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let atlas,state;
 const links=[['home','index.html','Home'],['explore','explore.html','Explore Maps'],['access','data.html','Data Access'],['methods','methods.html','Science & Methods']];
 const header=()=>`<a class="skip" href="#main">Skip to content</a><header class="site-header wrap"><a class="brand" href="index.html" aria-label="USGRIDS 2020 home"><img class="brand-logo" src="assets/brand/logo-horizontal.svg?v=branding-20261021" width="314" height="60" alt="USGRIDS 2020"></a><nav class="site-nav" aria-label="Main navigation">${links.map(([p,url,label],i)=>`<a href="${url}" ${pageName===p?'aria-current="page"':''}><span class="nav-number">0${i+1}</span>${label}</a>`).join('')}</nav><span class="edition" aria-label="Census vintage 2020">2020</span></header>`;
-const footer=()=>`<footer class="site-footer wrap"><span>USGRIDS 2020 · Scientific Atlas</span><span><a href="feedback.html">Feedback &amp; Corrections</a> · <a href="methods.html#provenance">Citation</a> · <a href="data.html">Scientific data release in preparation</a></span></footer>`;
+const footer=()=>`<footer class="site-footer wrap"><span>USGRIDS 2020 · Scientific Atlas</span><span><a href="feedback.html">Feedback &amp; Corrections</a> · <a href="methods.html#provenance">Citation</a> · <a href="data.html">Data editions</a> · <a href="documentation.html">Documentation</a> · <a href="https://github.com/kyttmacmanus/usgrids-2020-atlas">Project and software</a></span></footer>`;
 function mobileNational(layer,m){
  if(layer.geography!=='NATIONAL'||!m.panels.every(p=>p.display_crop))return '';
  return `<div class="national-mobile" aria-label="National map, responsive composition">${m.panels.map((p,i)=>{const [x,y,w,h]=p.display_crop;return `<div class="national-region region-${i}"><span class="region-label">${escape(p.name)}</span><div class="region-crop" style="aspect-ratio:${w*m.width/(h*m.height)}"><img src="${m.image}" alt="${escape(p.name)} · ${escape(classificationName(m.mode))}" style="width:${100/w}%;max-width:none;position:absolute;left:${-x/w*100}%;top:${-y/h*100}%;height:auto" decoding="async"></div></div>`}).join('')}</div>`;
@@ -23,7 +23,21 @@ function home(){
 function explorer(){return enhancedExplorerMarkup();}
 async function update(){return updateExplorer('replace');}
 function methods(){return editorialMethods();}
-function access(){return editorialAccess();}
+function access(){
+ // Keep one copy of the edition links: it is readable in data.html without
+ // JavaScript and appears immediately after the status in the enhanced view.
+ const layout=document.createElement('template');
+ layout.innerHTML=editorialAccess();
+ const editions=document.getElementById('edition-downloads');
+ if(editions){
+   const content=editions.cloneNode(true);
+   // The interactive citation panel supplies copy buttons. Without scripting,
+   // the static panel supplies the same two citations as selectable text.
+   content.querySelector('#edition-citations-static')?.remove();
+   layout.content.querySelector('#edition-slot').replaceWith(content);
+ }
+ return layout.innerHTML;
+}
 function review(){return editorialFeedback();}
 function feedback(){return editorialFeedback();}
 let selectionEpoch=0;
@@ -33,7 +47,7 @@ document.addEventListener('error',event=>{
 },true);
 async function ensureVariable(v){
  if(!atlas.layer_partitions)return;
- if(atlas.sample&&!atlas.explore_variable_ids.includes(v))throw Error('This variable is not included in the compact review sample. Use the complete local site described in START_HERE.md.');
+
  if(!Object.hasOwn(atlas.variables,v))throw Error('Unknown scientific variable: '+v);
  if(!variableLoads.has(v))variableLoads.set(v,(async()=>{
    const r=await fetch(atlas.layer_partitions[v]);if(!r.ok)throw Error('Scientific metadata unavailable for '+v);
@@ -50,9 +64,9 @@ function changeSelection(rebuild=true){return update(rebuild).catch(showError)}
 async function attachPageTools(){await initEditorialTools();initRefinementTools();}
 async function ensureEditorialAssets(){
  const pending=[];
- if(typeof informationControl!=='function')pending.push(new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/refinement.js?v=alpha-final-20261030a';script.onload=resolve;script.onerror=()=>reject(Error('Contextual help unavailable'));document.head.append(script);}));
- if(!document.querySelector('link[href^="assets/refinement.css"]'))pending.push(new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='assets/refinement.css?v=alpha-final-20261030a';style.onload=resolve;style.onerror=()=>reject(Error('Refinement stylesheet unavailable'));document.head.append(style);}));
- if(typeof editorialMethods!=='function')pending.push(new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/editorial.js?v=fem-closure-20261030a';script.onload=resolve;script.onerror=()=>reject(Error('Editorial presentation unavailable'));document.head.append(script);}));
+ if(typeof informationControl!=='function')pending.push(new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/refinement.js?v=20261208';script.onload=resolve;script.onerror=()=>reject(Error('Contextual help unavailable'));document.head.append(script);}));
+ if(!document.querySelector('link[href^="assets/refinement.css"]'))pending.push(new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='assets/refinement.css?v=20261208';style.onload=resolve;style.onerror=()=>reject(Error('Refinement stylesheet unavailable'));document.head.append(style);}));
+ if(typeof editorialMethods!=='function')pending.push(new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/editorial.js?v=20261208';script.onload=resolve;script.onerror=()=>reject(Error('Editorial presentation unavailable'));document.head.append(script);}));
  if(!document.querySelector('link[href^="assets/editorial.css"]'))pending.push(new Promise((resolve,reject)=>{const style=document.createElement('link');style.rel='stylesheet';style.href='assets/editorial.css?v=editorial-20261021a';style.onload=resolve;style.onerror=()=>reject(Error('Editorial stylesheet unavailable'));document.head.append(style);}));
  await Promise.all(pending);
 }
@@ -62,11 +76,11 @@ async function start(){
  const response=await fetch('assets/data/atlas.json');if(!response.ok)throw Error('Scientific metadata could not be loaded');atlas=await response.json();atlas.layers??={};
  const params=new URLSearchParams(location.search),g=params.get('g')||'NATIONAL',v=params.get('v')||'TOTALPOP';
  if(!Object.hasOwn(atlas.geographies,g)||!Object.hasOwn(atlas.variables,v))throw Error('No scientific record exists for the requested geography or variable.');
- if(atlas.sample&&['explore','access'].includes(pageName)&&!atlas.explore_geography_ids.includes(g))throw Error('This geography is not included in the compact review sample. Use the complete local site described in START_HERE.md.');
+
  if(['home','explore'].includes(pageName))await ensureVariable(pageName==='home'?'TOTALPOP':v);
- const editorialResponse=await fetch('assets/data/editorial.json?v=alpha-final-20261030a');if(!editorialResponse.ok)throw Error('Editorial documentation unavailable');editorial=await editorialResponse.json();
+ const editorialResponse=await fetch('assets/data/editorial.json?v=20261208');if(!editorialResponse.ok)throw Error('Editorial documentation unavailable');editorial=await editorialResponse.json();
  document.body.innerHTML=header()+(pageName==='documentation'?documentationMarkup:({home,explore:explorer,methods,access,review,feedback,compare:comparisonPage}[pageName]()))+footer();
- if(atlas.sample)document.body.insertAdjacentHTML('afterbegin','<p class="sample-notice">REVIEW SAMPLE · 6 geographies · 4 variables · 60 map views. The complete local site has 53 geographies and 31 variables.</p>');
+
  if(pageName==='explore')await initEnhancedExplorer();
  if(pageName==='compare')await initComparison();
  await attachPageTools();document.documentElement.dataset.ready='true';window.atlasData=atlas;
