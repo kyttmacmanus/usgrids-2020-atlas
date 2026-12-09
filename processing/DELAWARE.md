@@ -23,7 +23,7 @@ On restart, verified county/field responses are reused. The [count preparer](SOU
 
 **Scientific geography and companion inputs.** Keep the original ZIP names. The [NetCDF edition](https://doi.org/10.7910/DVN/GK6BXP) supplies the blocks; the [GeoTIFF edition](https://doi.org/10.7910/DVN/JJYP3A) provides the independent reference below and also contains the matching blocks. The separate [Reference Grid Geometry package](GEOMETRY.md) supplies the native grid and its restoration information, **not** another set of gridded estimates.
 
-For an unpublished version, use an authorized repository session and the download route offered on that record; place the originals in `inputs/`. Obtain the companion through its authorized distribution route. Do not substitute an edition DOI for a companion DOI or assume anonymous access from a DOI assignment. Verify all three local ZIPs:
+For an unpublished version, use an authorized repository session and the download route offered on that record; place the originals in `inputs/`. Obtain the companion through the authorized route on [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE). Do not substitute an edition DOI for a companion DOI or assume anonymous access from a DOI assignment. Verify all three local ZIPs:
 
 ```console
 python acquire_inputs.py package NetCDF DE inputs --bytes 22262592 --sha256 9f0067697a1ad17bc65689cde825a26c51934ed34dba4d60ddc11253e625bea3
@@ -31,7 +31,7 @@ python acquire_inputs.py package GeoTIFF DE inputs --bytes 24160100 --sha256 da6
 python acquire_inputs.py package geometry DE inputs --extract-to inputs/de_geometry
 ```
 
-The companion's trusted length and SHA-256 come from the [reference inventory](docs/reference-geometry-v1.csv); the command expands only its outer package. For a **published** science edition, adding `--public-doi edition` to its command can fetch a missing original via the [Dataverse Data Access API](https://guides.dataverse.org/en/latest/api/dataaccess.html). For published geometry, pass its actual registered DOI to `--public-doi`. The utility reads the published inventory, requires a unique filename and exact size, and verifies the downloaded bytes. If the record requires a managed transfer, retrieve through the record instead and re-run the same local verification. Public download availability must be tested after release.
+The companion's trusted length and SHA-256 come from the [reference inventory](docs/reference-geometry-v1.csv); the command expands only its outer package. For a **published** science edition, adding `--public-doi edition` to its command can fetch a missing original via the [Dataverse Data Access API](https://guides.dataverse.org/en/latest/api/dataaccess.html). For published geometry, pass `--public-doi 10.7910/DVN/3W1VLE`. The utility reads the published inventory, requires a unique filename and exact size, and verifies the downloaded bytes. If the record requires a managed transfer, retrieve through the record instead and re-run the same local verification. Public download availability must be tested after release.
 
 **Water.** Obtain the nationwide 2022 TIGER/Line water components in their versioned order:
 

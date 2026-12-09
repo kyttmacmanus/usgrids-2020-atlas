@@ -1,6 +1,6 @@
 # Reproduce Delaware and interpret the comparison
 
-Follow the [Delaware walkthrough](DELAWARE.md) from acquiring the four input families through restoring geometry, allocating counts, converting the 31 GeoTIFFs to NetCDF and comparing the result with an independent edition. Use the [project guide](README.md) for dependencies and the [geometry guide](GEOMETRY.md) for native grid and block restoration.
+Follow the [Delaware walkthrough](DELAWARE.md) from acquiring the four input families through restoring geometry, allocating counts, converting the 31 GeoTIFFs to NetCDF and comparing the result with an independent edition. Use the [project guide](README.md) for dependencies and the [geometry guide](GEOMETRY.md) to restore the native grid and blocks using [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE).
 
 ## How to interpret the result
 
