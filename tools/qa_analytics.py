@@ -27,7 +27,7 @@ def main():
     report={'started_utc':datetime.now(timezone.utc).isoformat(),'passed':False,'cases':[],'failures':[],'test_network':'All HTTP requests intercepted; SDK stubbed or blocked; zero actual external requests permitted.'}
     cases=[{'name':'page-'+name,'page':name,'expect':1} for name in PAGES]
     cases += [
-        {'name':'cache-and-selection-queries','page':'explore.html','query':'?v=analytics-20261211&g=US&var=TOTPOP&mode=fixed','expect':1},
+        {'name':'cache-and-selection-queries','page':'explore.html','query':'?cache=analytics-20261211&g=NATIONAL&v=TOTALPOP&c=fixed&d=values','expect':1},
         {'name':'webdriver','page':'index.html','webdriver':True,'expect':0},
         {'name':'explicit-opt-out','page':'index.html','query':'?analytics=off','expect':0},
         {'name':'do-not-track','page':'index.html','dnt':True,'expect':0},
@@ -69,7 +69,8 @@ def main():
                 url=case.get('scheme','https')+'://'+host+prefix+case['page']+case.get('query','')
                 page.goto(url,wait_until='networkidle')
                 page.locator('h1').first.wait_for()
-                assert page.locator('h1').first.inner_text().strip(), 'Atlas still renders its real page heading'
+                heading=page.locator('h1').first.inner_text().strip()
+                assert heading and heading!='Selection unavailable.', 'Atlas still renders its real page heading'
                 if case.get('duplicate'):
                     page.add_script_tag(content=(ROOT/'site/assets/analytics.js').read_text(encoding='utf-8'))
                 page.wait_for_timeout(100)
