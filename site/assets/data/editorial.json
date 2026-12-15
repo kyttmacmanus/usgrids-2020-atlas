@@ -20,6 +20,10 @@
       "url": "https://doi.org/10.7910/DVN/JJYP3A"
     }
   ],
+  "geometry": {
+    "title": "USGRIDS 2020: Reference Grid Geometry",
+    "url": "https://doi.org/10.7910/DVN/3W1VLE"
+  },
   "atlas_citation": "MacManus, K. (2026). USGRIDS 2020 Scientific Atlas [Interactive web atlas]. Center for Integrated Earth System Information (CIESIN), Columbia University. https://kyttmacmanus.github.io/usgrids-2020-atlas/",
   "funding": "The preparation, validation, and dissemination of USGRIDS 2020 were supported in part by the Columbia University Research Stabilization Fund (Round 2).",
   "atlas_review_acknowledgment": "The authors thank Lina Montoya Restrepo for her review of the USGRIDS 2020 Scientific Atlas and for her recommendations.",

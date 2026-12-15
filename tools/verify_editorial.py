@@ -1,10 +1,11 @@
 """Independent editorial/catalog/preservation checks; standard library, no GIS."""
 from pathlib import Path
 import json,hashlib,collections,re
+from html import unescape
 ROOT=Path(__file__).resolve().parents[1]
 AUTHORS=['Kytt MacManus','Hieu Tran','Juan F. Martinez','Alex de Sherbinin','Greg Yetman']
 FUNDING='The preparation, validation, and dissemination of USGRIDS 2020 were supported in part by the Columbia University Research Stabilization Fund (Round 2).'
-PREFIX='MacManus, K., Tran, H., Martinez, J., de Sherbinin, A., & Yetman, G. (2026). '
+PREFIX='MacManus, K., Tran, H., Martinez, J. F., de Sherbinin, A., & Yetman, G. (2026). '
 
 def load(p):return json.loads(p.read_text('utf8'))
 def verify(site=None):
@@ -18,12 +19,23 @@ def verify(site=None):
     assert all('href="'+d['url']+'">'+d['format']+' edition</a>' in access for d in e['editions'])
     assert 'id="access-status"' in access and 'assets/docs/USGRIDS_2020_Dataset_Documentation.pdf' in access
     assert access.count('id="access-status"')==1
+    assert access.count('id="globus-download"') == 1
+    for term in ('Globus Transfer','Access File','of: ZIP Archive','Accept','NESE','Globus Activity','Globus Connect Personal',
+                 'https://dataverse.harvard.edu/file.xhtml?fileId=14540301',
+                 'https://github.com/IQSS/dataverse.harvard.edu/blob/master/doc/globus/download-quickstart.md'):
+        assert term in access,term
+    # Component catalog paths are inventory entries, not HTTP URLs for ZIPs.
+    # File and dataset landing pages are valid targets; direct NESE ZIP links are not.
+    for p in [*site.glob('*.html'),*(site/'assets').glob('*.js'),*(site/'assets/data').glob('*.json')]:
+        assert '/api/access/datafile/' not in p.read_text('utf8'),p.relative_to(site)
     assert access.index('Scientific data products')<access.index('Scientific reproducibility resources')
     assert 'USGRIDS 2020: Reference Grid Geometry' in access and 'processing/GEOMETRY.md' in access
     assert 'processing/DELAWARE.md' in access and 'id="edition-citations-static"' in access
-    for edition in e['editions']:
-        assert '<cite>'+edition['title']+'</cite>' in access
-        assert '>'+edition['url']+'</a>' in access
+    assert e['geometry']=={'title':'USGRIDS 2020: Reference Grid Geometry','url':'https://doi.org/10.7910/DVN/3W1VLE'}
+    for fallback in (access,(site/'methods.html').read_text('utf8')):
+        for item in [*e['editions'],e['geometry']]:
+            assert PREFIX+'<cite>'+item['title']+'</cite>. Harvard Dataverse.' in unescape(fallback)
+            assert '>'+item['url']+'</a>' in fallback
     assert 'Lina Montoya Restrepo' in e['atlas_review_acknowledgment'] and 'CC BY 4.0' in (site/'assets/editorial.js').read_text('utf8')
     js=(site/'assets/site.js').read_text('utf8')
     category_vars=[v for vs in e['categories'].values() for v in vs]

@@ -32,7 +32,7 @@ function access(){
  if(editions){
    const content=editions.cloneNode(true);
    // The interactive citation panel supplies copy buttons. Without scripting,
-   // the static panel supplies the same two citations as selectable text.
+   // the static panel supplies the same three dataset citations as selectable text.
    content.querySelector('#edition-citations-static')?.remove();
    layout.content.querySelector('#edition-slot').replaceWith(content);
  }

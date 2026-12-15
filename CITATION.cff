@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 type: software
 title: "USGRIDS 2020 scientific processing software"
-message: "Cite the processing software and its contributors when using the implementation. Cite the appropriate dataset separately when using its data."
+message: "Cite the processing/ implementation and its contributors when using this software. Its CC BY 4.0 license is not an Atlas-wide license. Cite the dataset used in your analysis; cite the geometry companion when using it for reproduction."
 authors:
   - name: "USGRIDS 2020 scientific processing software contributors"
 abstract: "Geography-parameterized scientific software for producing the USGRIDS geographic and national raster products. Hieu Tran wrote the original USGRIDs processing scripts."
@@ -24,14 +24,17 @@ references:
       - {given-names: Alex, family-names: de Sherbinin}
       - {given-names: Greg, family-names: Yetman}
     doi: 10.7910/DVN/GK6BXP
+    year: 2026
     data-type: "NetCDF and matching geography-specific block Shapefiles"
   - type: data
     title: "U.S. Census Grids: 2020 Census Demographic and Housing Characteristics at 15-Arc-Second Resolution (GeoTIFF)"
     authors: *dataset_authors
     doi: 10.7910/DVN/JJYP3A
+    year: 2026
     data-type: "GeoTIFF and matching geography-specific block Shapefiles"
   - type: data
     title: "USGRIDS 2020: Reference Grid Geometry"
     doi: 10.7910/DVN/3W1VLE
+    year: 2026
     authors: *dataset_authors
     data-type: "Exact scientific input geometry for native restoration"
