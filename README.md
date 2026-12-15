@@ -30,6 +30,8 @@ Cite the data product used in your analysis. If you use the reference grid geome
 
 ### From inputs to gridded outputs
 
+**Software citation:** USGRIDS 2020 scientific processing software contributors. (2026). *USGRIDS 2020 scientific processing software* (Version 1.0.0) [Software]. Zenodo. [https://doi.org/10.5281/zenodo.25254807](https://doi.org/10.5281/zenodo.25254807). The software archive covers `processing/` only.
+
 Start with the [Delaware walkthrough](processing/DELAWARE.md) to work through one geography. The [scientific software guide](processing/README.md) explains the allocation equations, dependencies, configuration and outputs. The [dataset documentation](site/assets/docs/USGRIDS_2020_Dataset_Documentation.pdf) defines the source tables, variables, methods and limitations.
 
 The two editions distribute scientific **outputs**. The separate [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE) companion supplies an **input**: the exact production grid for each geography. Pair the geometry package with the block Shapefile from the same geography's scientific archive. See [software and reference geometry](docs/SOFTWARE.md) for the native restoration procedure and its verification limits. Cite the edition used for the data and the [software citation](CITATION.cff) for the implementation.

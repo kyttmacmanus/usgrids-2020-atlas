@@ -1,6 +1,10 @@
 cff-version: 1.2.0
 type: software
 title: "USGRIDS 2020 scientific processing software"
+version: "1.0.0"
+date-released: 2026-12-15
+commit: "4028538b543095ac0bbeb690e1e5be019d9be35e"
+doi: "10.5281/zenodo.25254807"
 message: "Cite the processing/ implementation and its contributors when using this software. Its CC BY 4.0 license is not an Atlas-wide license. Cite the dataset used in your analysis; cite the geometry companion when using it for reproduction."
 authors:
   - name: "USGRIDS 2020 scientific processing software contributors"
