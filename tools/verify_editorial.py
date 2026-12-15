@@ -16,6 +16,7 @@ def verify(site=None):
     title='U.S. Census Grids: 2020 Census Demographic and Housing Characteristics at 15-Arc-Second Resolution'
     assert [(d['format'],d['title'],d['url']) for d in e['editions']]==[(f,title+' ('+f+')','https://doi.org/10.7910/DVN/'+suffix) for f,suffix in formats.items()]
     access=(site/'data.html').read_text('utf8')
+    assert '<h1>Data access</h1>' in access and 'Opening the atlas' not in access
     assert all('href="'+d['url']+'">'+d['format']+' edition</a>' in access for d in e['editions'])
     assert 'id="access-status"' in access and 'assets/docs/USGRIDS_2020_Dataset_Documentation.pdf' in access
     assert access.count('id="access-status"')==1
