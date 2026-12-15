@@ -18,6 +18,70 @@ Use the [52-geography package inventory](docs/reference-geometry-v1.csv) for the
 
 From the companion record’s Files tab, choose the geometry ZIP and use **Globus Transfer** to a writable collection. Obtain the matching block archive from either scientific edition the same way. See the [Atlas download instructions](https://kyttmacmanus.github.io/usgrids-2020-atlas/data.html#globus-download). Before unzipping, check the geometry package against the inventory: for Delaware, run `python acquire_inputs.py package geometry DE inputs` with the original ZIP in `inputs/`. The 52 registered geometry originals were independently retrieved, verified by SHA-256, and restored natively with the matching blocks. That result establishes restoration of these spatial inputs, not independent reproduction of all gridded counts.
 
+<details>
+<summary>Choose matching Harvard ZIPs by geography</summary>
+
+Choose the grid input and **one** of the two scientific editions in the same row.
+Both scientific ZIPs include the same five Shapefile components. Links open Harvard
+file pages for Globus transfer. There is no national geometry ZIP.
+
+| Geography | Grid input | Block source A | Block source B |
+| --- | --- | --- | --- |
+| Alabama | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530278) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501565) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499898) |
+| Alaska | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530294) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501595) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499912) |
+| Arizona | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530283) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501576) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499918) |
+| Arkansas | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530268) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501586) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499911) |
+| California | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530295) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501610) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499896) |
+| Colorado | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530298) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501568) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499913) |
+| Connecticut | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530275) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501574) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499933) |
+| Delaware | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530279) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501564) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499931) |
+| District of Columbia | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530284) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501605) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499646) |
+| Florida | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530260) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501611) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499893) |
+| Georgia | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530282) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501609) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499909) |
+| Hawaii | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530264) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501572) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499908) |
+| Idaho | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530258) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501558) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499906) |
+| Illinois | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530277) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501596) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499941) |
+| Indiana | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530281) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501580) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499924) |
+| Iowa | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530257) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501571) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499915) |
+| Kansas | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530301) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501587) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499922) |
+| Kentucky | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530290) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501559) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499936) |
+| Louisiana | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530270) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501599) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499895) |
+| Maine | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530289) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501566) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499932) |
+| Maryland | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530265) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501582) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499934) |
+| Massachusetts | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530274) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501585) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499917) |
+| Michigan | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530254) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501615) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499901) |
+| Minnesota | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530288) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501600) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499899) |
+| Mississippi | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530259) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501592) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499925) |
+| Missouri | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530291) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501606) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499920) |
+| Montana | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530271) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501594) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499910) |
+| Nebraska | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530302) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501561) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499929) |
+| Nevada | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530253) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501607) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499894) |
+| New Hampshire | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530263) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501584) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499930) |
+| New Jersey | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530252) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501591) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499928) |
+| New Mexico | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530272) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501562) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499904) |
+| New York | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530299) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501602) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499927) |
+| North Carolina | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530276) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501603) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499935) |
+| North Dakota | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530267) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501570) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499937) |
+| Ohio | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530286) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501560) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499897) |
+| Oklahoma | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530293) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501581) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499905) |
+| Oregon | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530296) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501577) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499943) |
+| Pennsylvania | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530269) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501593) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499892) |
+| Puerto Rico | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530273) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501590) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499923) |
+| Rhode Island | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530280) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501573) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499919) |
+| South Carolina | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530285) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501614) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499914) |
+| South Dakota | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530255) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501604) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499916) |
+| Tennessee | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530287) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501612) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499902) |
+| Texas | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530300) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501601) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499942) |
+| Utah | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530266) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501578) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499907) |
+| Vermont | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530251) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501588) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499939) |
+| Virginia | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530292) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501589) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499926) |
+| Washington | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530262) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501583) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499940) |
+| West Virginia | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530261) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501569) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499921) |
+| Wisconsin | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530297) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501597) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499903) |
+| Wyoming | [Geometry](https://dataverse.harvard.edu/file.xhtml?fileId=14530256) | [GeoTIFF](https://dataverse.harvard.edu/file.xhtml?fileId=14501567) | [NetCDF](https://dataverse.harvard.edu/file.xhtml?fileId=14499900) |
+
+</details>
+
 ## Restore Delaware
 
 Install the [geometry environment](requirements-geometry.txt). Unzip the **outer** Delaware geometry package into your input folder. Leave its inner ZIPs intact. Place the Delaware scientific geography archive alongside them. From `processing/`, assuming that folder is `inputs/`, run:
