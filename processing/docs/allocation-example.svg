@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 365" role="img" aria-labelledby="title desc">
+  <title id="title">Hypothetical block-to-cell allocation</title>
+  <desc id="desc">Block A has 12 people and 0.06 square kilometres of land after water exclusion. Its two pieces allocate eight to cell 101 and four to cell 102. Block B contributes another three to cell 102; the cell totals are eight and seven.</desc>
+  <rect width="800" height="365" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#142f3c">
+    <text x="28" y="32" font-size="23" font-weight="bold">From block totals to grid-cell estimates</text>
+    <text x="28" y="57" font-size="15">Hypothetical intersections; geometry is schematic. Areas are geodesic km².</text>
+    <path d="M35 82 h336 v196 H35z" fill="#f8fafb" stroke="#435864" stroke-width="2"/>
+    <path d="M69 123 h268 v69 H69z" fill="#bce8cd" stroke="#286146" stroke-width="2"/>
+    <path d="M270 123 h67 v69 h-67z" fill="#9dd6ef" stroke="#2a7193"/>
+    <path d="M225 212 h68 v44 h-68z" fill="#ffdfaa" stroke="#94601f" stroke-width="2"/>
+    <path d="M203 82 V278" fill="none" stroke="#435864" stroke-width="2" stroke-dasharray="6 4"/>
+    <g font-size="16" font-weight="bold"><text x="64" y="108">PIXELID 101</text><text x="228" y="108">PIXELID 102</text></g>
+    <g font-size="14"><text x="80" y="152">A: land</text><text x="80" y="175">0.04</text>
+      <text x="211" y="152">A: land</text><text x="214" y="175">0.02</text>
+      <text x="277" y="152">water</text><text x="281" y="175">0.02</text><text x="239" y="240">B: land</text></g>
+    <g font-size="17"><text x="404" y="105" font-weight="bold">Block A: 12 people</text>
+      <text x="404" y="131">0.08 − 0.02 = 0.06 km² of land</text>
+      <text x="404" y="157">Density: 12 ÷ 0.06 = 200 people/km²</text>
+      <text x="404" y="190">101: 200 × 0.04 = 8</text><text x="404" y="215">102: 200 × 0.02 = 4</text>
+      <text x="404" y="250" font-weight="bold">Block B: 3 people</text>
+      <text x="404" y="274">All eligible land lies in cell 102: +3</text></g>
+    <rect x="27" y="300" width="746" height="44" rx="5" fill="#e6eff4"/>
+    <text x="46" y="329" font-size="18" font-weight="bold">Sum by PIXELID</text>
+    <text x="236" y="329" font-size="18">101: 8 people</text><text x="438" y="329" font-size="18">102: 4 + 3 = 7 people</text>
+  </g>
+</svg>
