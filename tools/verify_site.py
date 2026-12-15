@@ -4,6 +4,7 @@ import json,csv,hashlib,collections,re
 from verify_class_values import verify as verify_class_values
 from verify_analytics import verify as verify_analytics
 from verify_editorial import verify as verify_editorial
+from verify_archive_links import verify as verify_archive_links
 from verify_refinement import verify as verify_refinement
 from build_readable_documentation import build as verify_documentation
 ROOT=Path(__file__).resolve().parents[1]
@@ -46,5 +47,5 @@ def run():
     editorial=verify_editorial(SITE)
     refinement=verify_refinement(SITE)
     documentation=verify_documentation(check=True)
-    print(json.dumps({'status':'PASS','map_views':views,'geographies':53,'variables':31,'layer_pairs':1643,'scientific_source_catalog':1956,'site_files':len(actual),'site_bytes':sum(p.stat().st_size for p in actual.values()),'max_file_bytes':max(p.stat().st_size for p in actual.values()),'scientific_processing':False,'derived_class_value_verification':derived,'editorial_verification':editorial,'refinement_verification':refinement,'technical_reference':documentation,'analytics':analytics},indent=2))
+    print(json.dumps({'status':'PASS','map_views':views,'geographies':53,'variables':31,'layer_pairs':1643,'scientific_source_catalog':1956,'site_files':len(actual),'site_bytes':sum(p.stat().st_size for p in actual.values()),'max_file_bytes':max(p.stat().st_size for p in actual.values()),'scientific_processing':False,'derived_class_value_verification':derived,'editorial_verification':editorial,'archive_links':verify_archive_links(SITE),'refinement_verification':refinement,'technical_reference':documentation,'analytics':analytics},indent=2))
 if __name__=='__main__':run()
