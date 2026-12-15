@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 import netCDF4
@@ -25,7 +26,8 @@ class Acquisition(unittest.TestCase):
         def read(url):
             self.assertIn("excludeFiles=false",url)
             return {"status":"OK","data":version}
-        self.assertTrue(ac.published_original(doi,name,123,"NetCDF",read).endswith("/1?format=original"))
+        self.assertEqual(ac.published_original(doi,name,123,"NetCDF",read),
+                         "https://dataverse.harvard.edu/file.xhtml?fileId=1")
         version["files"].append(file)
         with self.assertRaisesRegex(ValueError,"ambiguous"):
             ac.published_original(doi,name,123,"NetCDF",read)
@@ -34,6 +36,23 @@ class Acquisition(unittest.TestCase):
             ac.published_original(doi,name,123,"NetCDF",read)
         with self.assertRaisesRegex(ValueError,"distribution"):
             ac.published_original(doi,name,123,"geometry",read)
+
+    def test_globus_archives_use_metadata_and_local_hashes_not_http_content(self):
+        with TemporaryDirectory() as temporary, patch.object(ac, "fetch") as content:
+            path = Path(temporary)
+            for kind, doi in {**ac.SCIENCE_DOIS, "geometry":ac.GEOMETRY_DOI}.items():
+                with patch.object(ac, "published_original", return_value=ac.HARVARD+"/file.xhtml?fileId=1") as metadata:
+                    with self.assertRaisesRegex(ValueError, "Globus Transfer required"):
+                        ac.geography_package(kind,"DE",path,size=3,digest="0"*64,public_doi=doi)
+                    self.assertEqual(metadata.call_args.args[0],doi)
+            with self.assertRaisesRegex(ValueError, "Globus Transfer"):
+                ac.geography_package("NetCDF","DE",path,url=ac.HARVARD+"/api/access/datafile/1",size=3,digest="0"*64)
+            returned = path/"USGRIDS_2020_DE_NetCDF_Shapefile.zip"
+            returned.write_bytes(b"abc")
+            ac.geography_package("NetCDF","DE",path,size=3,digest=ac.sha(returned))
+            with self.assertRaisesRegex(ValueError, "conflicts"):
+                ac.geography_package("NetCDF","DE",path,size=3,digest="0"*64)
+            content.assert_not_called()
 
     def test_ordered_county_vintage(self):
         rows = ac.water_rows()

@@ -12,7 +12,17 @@ def units(v):return 'km²' if v.startswith('PIXEL_') else 'allocated households'
 def verify(site=None):
     site=site or ROOT/'site';lock=load(ROOT/'tools/scientific_asset_lock.json')
     assert lock['baseline_commit']=='ae544cef48e0016164fcc64ee7be128abf61f646'
-    assert len(lock['assets'])==4857
+    assert len(lock['assets'])==4892
+    canonical=lambda x:hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+    out=lock['immutable_payloads']
+    assert canonical(load(site/'assets/data/atlas.json'))==out['atlas']
+    assert canonical(load(site/'assets/data/file-catalog.json'))==out['catalog']
+    docs=load(site/'assets/data/scientific-documentation.json')
+    for name,key in [('variable_rows','DATA_DICTIONARY.md'),('geography_rows','GEOSPATIAL_METADATA.md')]:
+        assert canonical('\n'.join(x for x in docs[key]['text'].splitlines() if x.startswith('|')))==out[name]
+    assert sha(site/'assets/docs/USGRIDS_2020_Dataset_Documentation.pdf')==lock['approved_pdf_sha256']
+    workflow=(ROOT/'.github/workflows/pages-review.yml').read_bytes().replace(b'\r\n',b'\n')
+    assert hashlib.sha256(workflow).hexdigest()==lock['manual_workflow_normalized_sha256']
     for rel,h in lock['assets'].items():assert sha(ROOT/rel)==h,'Frozen scientific asset changed: '+rel
     atlas=load(site/'assets/data/atlas.json');assert atlas['source_release']['manifest_sha256']==FINGERPRINT
     index=load(site/'assets/data/class-values/index.json')

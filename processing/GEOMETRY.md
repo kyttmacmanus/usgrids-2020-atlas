@@ -2,6 +2,8 @@
 
 The grid used to allocate Census counts is a scientific input. [USGRIDS 2020: Reference Grid Geometry](https://doi.org/10.7910/DVN/3W1VLE) preserves that production grid for each of the 52 geographies: 51 sets of indexed cell polygons (fishnets) and Alaska’s sparse signed-ID raster. Restore the package for the geography of interest; there is no need to reconstruct a national grid first. The separate geography ZIP from either scientific edition supplies the Census block polygons, identified by 15-digit GEOID. The companion supplies the grid and the specifications needed to preserve native geometry, feature order and coordinate precision.
 
+Read the [dataset documentation (PDF)](https://dataverse.harvard.edu/file.xhtml?fileId=14540301) for the data definitions, allocation equations and scientific limitations.
+
 Exact restoration answers a specific question: are these the spatial inputs used in production? It does not by itself establish that a new overlay or a resulting demographic raster is identical. Test new outputs separately against an independent scientific reference.
 
 ## What to obtain
@@ -14,7 +16,7 @@ Use the [52-geography package inventory](docs/reference-geometry-v1.csv) for the
 | Puerto Rico | Exact ordered fishnet ZIP, native fishnet template, block specification and README | Restore the fishnet; verify and use the scientific block Shapefile directly. |
 | Alaska | Signed Int32 `USGRIDS_2020_AK_signed_pixelids.tif`, native block template, block specification and README | Use the sparse signed-ID raster and restore the native block feature class. |
 
-**Access:** Harvard has assigned the companion DOI [10.7910/DVN/3W1VLE](https://doi.org/10.7910/DVN/3W1VLE). Anonymous original-byte download and restoration have not been verified. Use an authorized matching copy for local restoration. The scientific edition identifiers name data products, not the companion. Once a repository supplies a public HTTPS original-file URL, `python obtain_geometry.py URL NEW_FILE --bytes EXPECTED_BYTES --sha256 EXPECTED_HASH` verifies one download against the inventory. Use a new destination. A successful local restore tests the files on hand, not remote availability.
+From the companion record’s Files tab, choose the geometry ZIP and use **Globus Transfer** to a writable collection. Obtain the matching block archive from either scientific edition the same way. See the [Atlas download instructions](https://kyttmacmanus.github.io/usgrids-2020-atlas/data.html#globus-download). Before unzipping, check the geometry package against the inventory: for Delaware, run `python acquire_inputs.py package geometry DE inputs` with the original ZIP in `inputs/`. The 52 registered geometry originals were independently retrieved, verified by SHA-256, and restored natively with the matching blocks. That result establishes restoration of these spatial inputs, not independent reproduction of all gridded counts.
 
 ## Restore Delaware
 

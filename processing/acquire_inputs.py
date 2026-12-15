@@ -3,9 +3,9 @@
 Water is acquired county by county from the fixed 2022 Census distribution.
 County boundaries never restrict which water is included in a state overlay.
 Each completed ZIP and extracted file is independently rechecked on restart.
-Science and geometry files can be supplied locally (including managed Globus
-returns) or by an HTTPS original-download link. No login material is required
-or saved by this program. Use the repository's private interface for drafts.
+Harvard's USGRIDS science and geometry ZIPs are obtained through Globus and
+verified here as local files. Other providers' supported HTTPS originals can
+also be verified. No sign-in information is required or saved by this program.
 """
 import argparse
 import csv
@@ -30,6 +30,7 @@ WATER_BASE = "https://www2.census.gov/geo/tiger/TIGER2022/AREAWATER/"
 REQUIRED = {".shp", ".shx", ".dbf", ".prj"}
 SUFFIXES = REQUIRED | {".cpg", ".shp.ea.iso.xml", ".shp.iso.xml"}
 SCIENCE_DOIS = {"NetCDF":"10.7910/DVN/GK6BXP", "GeoTIFF":"10.7910/DVN/JJYP3A"}
+GEOMETRY_DOI = "10.7910/DVN/3W1VLE"
 HARVARD = "https://dataverse.harvard.edu"
 
 
@@ -136,15 +137,15 @@ def acquire_water(cache, extracted, county=None, offline=False, verify_only=Fals
 
 
 def published_original(doi, name, size, kind, read=None):
-    """Resolve one exactly named original in an anonymous, published Harvard version.
+    """Identify the Harvard file *page*, not a byte stream, for a published ZIP.
 
     Verify the returned DOI, title for the geometry companion, registration and
-    exact size before selecting a file ID. Managed-storage-only files must be
-    obtained using the record's supported workflow if HTTP downloads are disabled.
+    exact size before selecting a file ID. These three records use Globus for
+    ZIPs; the Native API is used only for public metadata, never for their bytes.
     """
     if not re.fullmatch(r"10\.7910/DVN/[A-Z0-9]{6}",doi):
         raise ValueError("Require the actual Harvard DOI, without a resolver prefix")
-    if kind in SCIENCE_DOIS and doi != SCIENCE_DOIS[kind] or kind == "geometry" and doi in SCIENCE_DOIS.values():
+    if doi != {**SCIENCE_DOIS, "geometry": GEOMETRY_DOI}.get(kind):
         raise ValueError("DOI does not identify the requested distribution")
     endpoint = HARVARD+"/api/datasets/:persistentId/versions/:latest-published?"+urlencode(
         {"persistentId":"doi:"+doi,"excludeFiles":"false"})
@@ -167,7 +168,7 @@ def published_original(doi, name, size, kind, read=None):
     if (matches[0].get("restricted") or meta.get("filename") != name or meta.get("filesize") != size
             or type(meta.get("id")) is not int or meta["id"] <= 0):
         raise ValueError("Registration is restricted or does not match the expected original")
-    return HARVARD+"/api/access/datafile/"+str(meta["id"])+"?format=original"
+    return HARVARD+"/file.xhtml?fileId="+str(meta["id"])
 
 
 def geography_package(kind, abbr, directory, url=None, size=None, digest=None, extract_to=None, public_doi=None):
@@ -194,9 +195,17 @@ def geography_package(kind, abbr, directory, url=None, size=None, digest=None, e
         if not doi:
             raise ValueError("Use the registered geometry companion DOI, not a science edition DOI")
         try:
-            url = published_original(doi,name,size,kind)
+            file_page = published_original(doi,name,size,kind)
         except (OSError, URLError):
-            raise ValueError("Published inventory unavailable; use the authorized record workflow for a draft") from None
+            raise ValueError("Public inventory unavailable; check the Harvard dataset record") from None
+        if not (directory/name).exists():
+            raise ValueError(
+                f"Globus Transfer required for {name}. Registered file: {file_page}. "
+                f"Open https://doi.org/{doi}, find the ZIP in Files, and choose Globus Transfer. "
+                "Receive the original in the specified directory and rerun to verify its bytes and SHA-256."
+            )
+    if url and urlsplit(url).hostname == "dataverse.harvard.edu" and not (directory/name).exists():
+        raise ValueError("Harvard delivers these ZIPs with Globus Transfer. Use the dataset Files tab, then verify the local ZIP.")
     path = originals(directory / name, size, digest.lower(), url)
     if extract_to:
         if kind != "geometry":
@@ -234,7 +243,7 @@ def main():
     g.add_argument("directory", type=Path, help="Existing directory holding or receiving the original")
     route = g.add_mutually_exclusive_group()
     route.add_argument("--url", help="Public HTTPS original link, not a DOI landing page or a private signed URL")
-    route.add_argument("--public-doi", metavar="DOI", help="Read anonymous published inventory; use 'edition' for the known science DOI")
+    route.add_argument("--public-doi", metavar="DOI", help="Check Harvard's public file registration; use 'edition' for science. Missing ZIPs require a reader-initiated Globus transfer.")
     g.add_argument("--bytes", type=int); g.add_argument("--sha256")
     g.add_argument("--extract-to", type=Path, help="Restore the outer geometry package into its own directory")
     a = p.parse_args()

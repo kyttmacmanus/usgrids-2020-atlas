@@ -1,8 +1,9 @@
 """Obtain one approved scientific input over HTTPS and verify its published identity before use.
 
-Use the DOI landing page to get the original-file download link and its expected
-size and SHA-256. The utility never searches for a near match, saves credentials
-or uploads anything. No bulk research data are embedded in the source repository.
+Use only when the provider offers a public HTTPS byte stream; supply its trusted
+size and SHA-256. Harvard’s USGRIDS ZIPs instead require Globus Transfer from
+the dataset Files tab, followed by local verification with acquire_inputs.py.
+This utility never searches for a near match, saves credentials or uploads.
 """
 import argparse
 import hashlib
